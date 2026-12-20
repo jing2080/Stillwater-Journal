@@ -1,0 +1,1800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>静水手记 · 纯净单文件版</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183f3b;--paper:#fff8e9;--gold:#ffda91;--serif:"Songti SC","STSong","SimSun",serif;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:#164242}
+body,h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;white-space:nowrap;transition:filter .18s,background .18s}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid #ed9951;outline-offset:3px}
+svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+#world{width:100%;height:100dvh;position:relative;isolation:isolate;overflow:hidden;user-select:none;min-height:370px}
+#view{width:100%;height:100%;position:absolute;inset:0;z-index:-1;touch-action:none;cursor:crosshair}
+header,.brand,nav,.row,.upper,.numbers,.between{display:flex;align-items:center}
+header{justify-content:space-between;padding:28px 4.2%;height:100px}
+.brand{font:700 24px var(--serif);letter-spacing:3px;gap:9px}
+.brand svg{width:42px;height:42px;stroke-width:2.2}
+nav{position:absolute;left:50%;transform:translateX(-50%);background:#fffcf178;backdrop-filter:blur(14px);border-radius:36px;border:1px solid #ffffffe3;padding:5px;gap:3px;color:var(--ink)}
+nav button{padding:12px 25px;font-size:15px;border-radius:30px}
+nav button:hover{background:#fffbeb80}nav [aria-current=true]{background:var(--ink);color:var(--paper)}
+#saveState{font-size:12px;letter-spacing:1px}
+#saveState:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:8px;background:currentColor}
+.place,.upper,#mission{position:absolute;top:max(119px,16%);left:5%;text-shadow:0 2px 15px #fff7}
+.overline{font:600 11px Georgia,serif;letter-spacing:3px}
+h1{font:600 clamp(34px,4vw,60px)/1.35 var(--serif);letter-spacing:6px;margin:7px 0 12px}
+#change,.upper button{font-size:14px;padding:9px 15px;border-radius:30px;background:#fffaeaca;box-shadow:0 3px 18px #19453a13;color:var(--ink)}
+#change svg{width:16px}#change span{font-size:20px;line-height:14px}
+.upper,#mission{left:auto;right:5%;gap:10px}#mission{text-align:right;line-height:2;font-size:14px}
+#mission b{font:600 21px Georgia;letter-spacing:1px}#mission small{display:block;font-size:13px}
+.dock{position:absolute;bottom:max(6.5%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:96%;width:max-content;text-align:center;color:var(--paper)}
+.dock p{font-size:15px;line-height:1.65;letter-spacing:.6px;text-shadow:0 1px 6px #001712,0 0 16px #143838;margin:0 0 15px}
+.primary,.minor,.danger,.plain{font-size:15px;padding:13px 23px;border-radius:32px;background:var(--ink);color:var(--paper)}
+.minor{background:#e5ecdf;color:var(--ink)}.danger{background:#a9432f}.plain{background:none;color:inherit;padding:10px}
+.dock .primary{color:#263e32;background:linear-gradient(130deg,#ffe6ab,#ffc275);box-shadow:0 7px 30px #00161750,inset 0 1px 0 #fff6da;font-size:17px;min-width:164px;font-weight:bold;padding:16px 29px;letter-spacing:2px}
+#action{touch-action:none;user-select:none;-webkit-touch-callout:none}
+#action:active,.dock .primary:active{filter:brightness(.92)}
+#action.bite{background:#ff916d;color:#241f18;box-shadow:0 0 0 8px #ffe8b145}
+#meter{margin:0 auto 12px;width:240px;background:#092b2de0;padding:14px 20px 17px;border-radius:15px;font-size:12px}
+.numbers,.between{justify-content:space-between}.bar{position:relative;margin-top:10px;border-radius:10px;height:7px;background:linear-gradient(to right,#7ddcb4 65%,#ffd688 65% 83%,#f88264 83%)}
+.bar i{position:absolute;top:-4px;width:5px;height:15px;box-shadow:0 0 4px #222;border-radius:2px;background:white}
+#fight{color:#ffdc99}#meter.slack #fight{color:#ffab90}
+#meter.slack{box-shadow:0 0 0 1px #ff9c76}
+#meter.slack .bar{background:linear-gradient(to right,#fa886e var(--escape),#bfdee247 var(--escape))}
+#meter.slack #tension{visibility:hidden}
+#meter.slack .numbers span:last-child{font-size:0}
+#meter.slack .numbers span:last-child:after{content:"脱钩";font-size:12px}
+.tank{color:var(--paper)}.tank .place{text-shadow:0 1px 16px #003640}.tank #view{cursor:pointer}
+#population{font-size:14px;color:#d4ebe1}
+.tank-space{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#expand{font-size:13px;border-radius:22px;padding:8px 14px;color:#e2fbef;background:#0b353c9c;border:1px solid #b7ead580}
+#expand.available{background:var(--gold);color:var(--ink);border-color:transparent}
+#expandKeep{width:95%;margin-bottom:12px}
+.tank-gauge{padding:17px;background:#194e4c;color:var(--paper);border-radius:16px;font-size:14px}
+.tank-gauge span{font-size:12px;color:#cbebde}
+.tank-gauge>div:last-child{margin-top:13px;height:7px;background:#fff3;border-radius:5px}
+.tank-gauge i{display:block;height:100%;background:var(--gold);border-radius:inherit}
+.sizes{list-style:none;padding:0;margin:16px 0;font-size:14px}
+.sizes li{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:13px 12px;border-radius:12px}
+.sizes span{flex:1;text-align:left;color:#58746a}.sizes strong{font-weight:400;font-size:13px}
+.sizes .ready{background:#e2eddd;color:#175e4b}.sizes .done{color:#608575}
+@media(max-width:550px){.tank-space{gap:8px}#population{font-size:12px}#expand{padding:7px 11px;font-size:12px}}
+#care{background:#082e34cf;border:1px solid #9fdac73b;border-radius:26px;padding:18px 28px;bottom:4%;backdrop-filter:blur(12px);min-width:min(410px,94%)}
+.row{justify-content:center;gap:10px;flex-wrap:wrap}
+#care strong{font-size:19px;font-weight:500}
+#care p{font-size:14px;color:#deeee3;margin:9px 0 14px}#care .primary{min-width:0;letter-spacing:0;font-size:15px;padding:12px 20px}
+#care .choice{border-radius:20px;border:1px solid #efffee55;padding:8px 14px;font-size:14px}
+.zen header,.zen .place,.zen #care,.zen #night{display:none}.zen .upper{top:4%;opacity:.55}
+#notice{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;max-width:94%;width:max-content;padding:13px 23px;border-radius:22px;background:#113c3aee;color:var(--paper);font-size:14px;pointer-events:none}
+dialog{width:min(430px,94vw);max-height:90dvh;background:var(--paper);color:var(--ink);border:none;box-shadow:0 20px 90px #011f2b55;padding:0;border-radius:26px}
+dialog::backdrop{background:#032e355e;backdrop-filter:blur(7px)}
+.inner{position:relative;padding:32px;text-align:center}
+#close{position:absolute;top:17px;right:17px;width:32px;height:32px;background:#e8eddf;border-radius:50%}
+dialog h2{font:600 30px var(--serif);letter-spacing:3px;margin:10px 0 16px}
+dialog p,.sub{color:#62766b;line-height:1.8;font-size:14px;margin:9px 0 20px}
+dialog input{width:95%;background:#fffdf6;padding:11px;border:1px solid #d0d8c9;border-radius:10px;margin-bottom:15px;text-align:center}
+#specimen{display:block;width:100%;height:auto;margin:0 auto;background:radial-gradient(ellipse,#d9eae1,transparent 70%)}
+.spot{width:100%;background:#e9eee1;padding:17px;border-radius:15px;margin-top:10px;justify-content:space-between}
+.spot b{font:600 21px var(--serif)}.spot small{font-size:12px}
+dialog.album{width:min(850px,95vw)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.entry{background:#ecefdf;border-radius:12px;text-align:left;padding:9px 9px 13px;overflow:hidden}
+.entry img,.entry canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:8px;margin-bottom:10px;object-fit:cover}
+.entry b,.entry small{display:block;margin:5px 4px}
+.entry small{font-size:12px;color:#546f66;line-height:1.6}
+@media(max-width:760px){
+ header{height:76px;padding:16px 4%}.brand{font-size:18px;gap:3px;letter-spacing:1px}.brand svg{width:30px;height:30px}
+ nav{position:static;transform:none;padding:4px;gap:0}nav button{font-size:13px;padding:9px 12px;gap:4px}nav svg{display:none}
+ #saveState{display:none}#saveState.error{display:block;position:absolute;right:5%;top:74px;font-size:10px}
+ .place,.upper,#mission{top:14%}#mission{font-size:12px;line-height:1.8}#mission small{font-size:11px}#mission b{font-size:17px}
+ h1{font-size:31px;letter-spacing:3px;margin:5px 0 10px}.overline{font-size:10px;letter-spacing:1.5px}
+ #change,.upper button{font-size:12px;padding:7px 12px}.upper{gap:5px}.dock p{font-size:13px;letter-spacing:0}
+ .dock{bottom:max(5%,20px)}#care{padding:13px 10px;bottom:3%}#care p{font-size:13px}
+ .inner{padding:27px 18px}.grid{grid-template-columns:1fr 1fr;gap:8px}.entry b{font-size:14px}.entry small{font-size:11px}
+ .primary,.minor,.danger{font-size:14px;padding:12px 18px}
+}
+@media(max-height:600px){
+ header{height:65px}nav button{padding:7px 14px}.place,.upper,#mission{top:74px}h1{margin:3px 0;font-size:27px}
+ .dock,#care{bottom:2.5%}.dock p,#care p{margin:4px 0;font-size:12px}.dock .primary,#care .primary{padding:9px 14px;font-size:14px}
+ #care{padding:7px 12px}#meter{margin:0 auto 3px;padding:6px 15px 9px}.overline{display:none}
+}
+#gear{position:absolute;right:5%;top:calc(max(119px,16%) + 72px);display:flex;align-items:center;gap:4px;padding:4px;border-radius:28px;background:#fffbefdc;color:var(--ink);box-shadow:0 4px 20px #162d291c}
+#gear button,.book-nav button{font-size:14px;padding:9px 13px;border-radius:22px}
+#gear button:hover,.book-nav button{background:#dce8de}
+#gear #forecast,.book-nav [aria-current=true]{background:var(--ink);color:var(--paper)}
+.moon{color:#fff4cf}.moon .place,.moon #mission{text-shadow:0 1px 7px #101933}
+.settings{display:flex;justify-content:space-between;gap:8px}
+.settings label{font-size:13px;flex:1;min-width:0;text-align:left}
+.settings select{width:100%;background:#edf0e3;color:var(--ink);font:inherit;display:block;border-radius:10px;border:1px solid #bac9ba;padding:10px 2px;cursor:pointer;margin-top:6px}
+.explain{font-size:12px;margin:12px 0}
+#odds{overflow-y:auto;max-height:clamp(105px,43dvh,410px);padding:0 9px 0 1px;text-align:left;scrollbar-width:thin;scrollbar-color:#98b4a8 transparent}
+.odds-item{padding:10px 0 6px;border-top:1px solid #e4e4d4}
+.odds-item b{font-size:15px}.odds-item strong{color:#286853;font-variant-numeric:tabular-nums}
+.odds-item small,.recommend small{color:#63796d;font-size:12px;line-height:1.6}
+.odds-item .between small{margin-right:auto;margin-left:9px}
+.chance{background:#e1e7d9;height:4px;border-radius:8px;margin:7px 0 4px}
+.chance i{background:#4d9480;display:block;height:100%;border-radius:inherit}
+.forecast-footer{margin-top:18px}
+.recommend{width:100%;text-align:left;justify-content:space-between;padding:12px 14px;background:#e1ebde;border-radius:14px;margin-bottom:8px;font-size:14px}
+.recommend small{display:block;margin-top:4px}
+#memory{display:block;border-radius:16px;width:100%}
+.wild-tag{display:inline-block;font:500 11px/1.6 "Microsoft YaHei",sans-serif;color:#235e50;background:#d4e8d7;padding:1px 7px;border-radius:8px;vertical-align:middle;margin-left:7px}
+#fieldShot{display:block;width:100%;border-radius:16px;margin-bottom:16px}
+.entry{display:block;white-space:normal}
+#artMode{margin:0 auto 14px;font-size:13px;padding:9px 16px}
+.catch-place{font-size:13px;margin:6px 0 12px;color:#557268}
+@media(max-width:760px){
+ #gear{right:50%;transform:translateX(50%);top:32%;gap:1px}
+ #gear button,.book-nav button{font-size:12px;padding:8px 10px}.book-nav{gap:4px}
+}
+@media(max-height:600px){
+ #gear{right:4%;transform:none;top:132px}
+ #gear button{font-size:12px;padding:6px 10px}
+ #mission{line-height:1.45}
+}
+@media(max-width:460px) and (max-height:600px){
+ #gear{right:50%;transform:translateX(50%);top:171px}
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fish" viewBox="0 0 24 24"><path d="M2 12Q9 2 17 12Q9 22 2 12ZM17 12l5-5v10zM7 7l4-3 3 4"/><circle cx="6" cy="12" r=".7"/></symbol>
+<symbol id="hook" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M14 6v9a5 5 0 0 1-10 0v-4l4 4M18 9q2 3 4 0m-4 5q2 3 4 0"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19 10q0 5-7 12-7-7-7-12a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<main id="world">
+<canvas id="view" aria-label="湖面有三处鱼影，点击一处下竿"></canvas>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 42"><path d="M3 24Q8 6 25 16L37 9 34 23 25 16Q17 25 3 24ZM5 29q6-4 12 0t12 0 10 0M10 34q5-3 11 0t11 0"/><circle cx="12" cy="18" r="1"/></svg>静水手记</div>
+ <nav><button id="lake"><svg><use href="#hook"/></svg>钓鱼</button><button id="home"><svg><use href="#fish"/></svg>鱼缸</button><button id="journal"><svg><use href="#book"/></svg>手记</button></nav>
+ <div id="saveState">已在本机保存</div>
+</header>
+<section id="fishing">
+ <div class="place"><div class="overline" id="zoneNo"></div><h1 id="zoneName"></h1>
+ <button id="change"><svg><use href="#pin"/></svg>换钓点 <span>›</span></button></div>
+ <div id="mission"></div>
+ <div id="gear"><button id="period" title="切换时段"></button><button id="bait" title="更换鱼饵"></button><button id="forecast">鱼情预报 ›</button></div>
+ <div class="dock">
+  <div id="meter" hidden><div class="numbers"><span>收线 <b id="progress"></b></span><b id="fight"></b><span>张力</span></div><div class="bar"><i id="tension"></i></div></div>
+  <p id="tip" role="status"></p>
+  <button class="primary" id="action"></button>
+ </div>
+</section>
+<section id="aquarium" hidden>
+ <div class="place"><div class="overline">AQUARIUM</div><h1>我的鱼缸</h1><div class="tank-space"><span id="population"></span><button id="expand" aria-haspopup="dialog">鱼缸扩容</button></div></div>
+ <div class="upper"><button id="night" hidden>星夜灯</button><button id="watch">静观</button></div>
+ <div class="dock" id="care"></div>
+</section>
+<div id="notice" role="status" hidden></div>
+</main>
+<dialog id="panel"><div class="inner"><button id="close" aria-label="关闭"><svg><use href="#x"/></svg></button><div id="content"></div></div></dialog>
+<script>
+'use strict';
+const TAU=2*Math.PI;
+const clamp=(v,min,max)=>Math.max(min,Math.min(v,max));
+const ZONES=[
+ {name:'芦苇湾',sky:['#99ceca','#ffebbc','#ffbb80'],hills:['#e1b58c','#92a597','#548781','#215956'],lake:['#90c6af','#398d88','#0a4149','#062b33']},
+ {name:'雾松湖',sky:['#9ac5d9','#e1f8f7','#dde3ec'],hills:['#c0c9dd','#8caab8','#567986','#153f54'],lake:['#9ccbd2','#558faa','#154566','#092334']},
+ {name:'晚霞屿',sky:['#bcabd2','#ffcbab','#ff8a6c'],hills:['#d08d91','#a06c85','#684e73','#392f54'],lake:['#e59c98','#855985','#41385f','#161f37']}
+];
+const HABITATS=['水草','卵石','沉木'];
+// Indices 0–8 are reserved for fish and photos saved in the original release.
+const SPECIES=[
+ ['青竹鳑鲏','neon','#72cbbb','#267b78','#d3ffdd',6,11,0,'鳞片透着青绿色，喜欢钻进细叶之间。'],
+ ['丹砂锦鲤','koi','#faefcf','#cc9267','#fffcec',18,38,1,'背上仿佛落了几滴朱砂，常在石缝找食。'],
+ ['琥珀花鳉','spot','#f5b85f','#da7040','#fff4a7',4,8,2,'尾鳍布满琥珀色斑点，喜欢躲在树根下。'],
+ ['银线白鲦','arowana','#b9d9e4','#5c94bb','#fbfbff',12,24,2,'体侧的银线闪过水面，常沿着倒木巡游。'],
+ ['绯霞鳍鱼','stripe','#eb807a','#ab4766','#ffdab5',8,16,0,'在叶影里停下时，背鳍像一抹晚霞。'],
+ ['苍蓝溪鳟','spot','#7db5ce','#375583','#d0f8fa',22,45,1,'背鳍有深蓝色小点，喜欢清凉的石滩。'],
+ ['金环鲃','stripe','#edc459','#c97132','#fff2af',8,15,1,'金色的环纹在晚霞里格外亮，常在石边觅食。'],
+ ['月白长鳍','veil','#ccdbf3','#938fd4','#fffade',14,30,2,'月色般的长尾在沉木旁轻轻展开。'],
+ ['紫星灯鱼','star','#b397ea','#714999','#efecff',5,10,0,'一身星斑，喜欢成片的水草。']
+].map(([name,kind,body,fin,accent,min,max,habitat,note],i)=>({name,kind,body,fin,accent,min,max,habitat,note,speed:1.1-i%3*.12,zone:Math.floor(i/3)}));
+
+</script>
+<script>
+'use strict';
+// Relative game weights. Each triplet is left / centre / right in one fishing area.
+// Leave old indices untouched. New species must be appended for save compatibility.
+const BANKS=[
+ ['芦苇草边','湾中明水','淤泥底'],
+ ['入湖石滩','湖心明水','深水石缝'],
+ ['回水汊','江心上层','河床深槽']
+];
+const TIMES=['清晨','白天','黄昏','夜晚'];
+const BAITS=['通用饵','谷物饵','虫饵','鱼虾饵','雾化粉饵'];
+const DIETS={
+ 杂食:[1,1.9,1.6,.45,.72],
+ 植食:[1,3.6,.22,.06,.95],
+ 滤食:[1,.42,.08,.05,5],
+ 底食:[1,.6,3,.95,.22],
+ 捕食:[1,.05,.88,3.8,.06],
+ 虫食:[1,.3,3.2,1.35,.18]
+};
+const HOURS={
+ 晨昏:[1.7,.85,1.65,.53],
+ 日行:[1.25,1.7,1,.23],
+ 夜行:[.73,.21,1.55,2.6],
+ 全时:[1,1,1,1]
+};
+const START=SPECIES.length;
+const catalog=[
+ // Name, proportions/markings, body/fin, playable length, tank furnishing, feeding guild,
+ // activity preset, site weights and one field observation.
+ ['鲫鱼','deep','baa974','827851',9,31,0,'杂食','晨昏','934 102 302','在静缓水的草丛和底部寻找食物。'],
+ ['鲤鱼','carp','c69b52','b76241',17,62,2,'杂食','晨昏','418 113 504','有口须，常在泥底拱食底栖小动物。'],
+ ['麦穗鱼','line','afa986','8b7753',4,10,0,'杂食','日行','740 310 500','常在岸边浅水结群，体侧有深色纵线。'],
+ ['高体鳑鲏','deep','8ebdb2','d46759',4,9,0,'杂食','日行','820 000 000','体高而侧扁，常在草丛间穿梭，繁殖依赖河蚌。'],
+ ['中华鳑鲏','band','b6b797','ce8356',5,12,0,'杂食','日行','530 000 400','常在缓水岸边群游，与河蚌的生活史紧密相关。'],
+ ['草鱼','scales','92a479','787d59',24,72,0,'植食','日行','740 020 430','在水草丰富的岸边取食水生植物。'],
+ ['团头鲂','deep','97aca1','63777a',16,42,0,'植食','日行','550 020 300','体形宽而高，常在湖湾取食水草。'],
+ ['乌鳢','snake','747967','485042',18,55,0,'捕食','晨昏','801 000 400','藏身水草间，突然冲出捕捉小鱼。'],
+ ['泥鳅','loach','b69457','876b44',7,20,0,'底食','夜行','309 000 200','偏爱软泥底，常钻入泥中躲藏。'],
+ ['大鳞副泥鳅','loach','9e965d','736b41',9,23,0,'底食','夜行','205 000 000','在静水或缓流的泥底翻找小动物。'],
+ ['黄鳝','eel','c29947','846029',18,55,2,'捕食','夜行','505 000 000','白天躲在泥岸洞穴，夜里出来觅食。'],
+ ['黄颡鱼','cat','e1ba4e','876239',8,26,2,'底食','夜行','206 105 404','有多对口须，白天伏底，夜间游出觅食。'],
+ ['白条鱼','silver','b2d1d2','728f98',7,21,0,'杂食','日行','390 350 260','沿岸或开阔水面的中上层常有成群的白条。'],
+ ['鲢鱼','filter','c4dbdc','8fa5b4',24,76,0,'滤食','日行','060 070 050','眼位偏低，在中上层滤取浮游生物。'],
+ ['鳙鱼','marble','829da0','4c5d68',27,85,2,'滤食','日行','040 080 060','头部宽大，体侧斑驳，常在开阔水域滤食。'],
+ ['青鱼','scales','62757c','354752',26,86,1,'底食','全时','000 004 204','在中下层寻找螺、蚌等软体动物。'],
+ ['马口鱼','bars','90b6be','d57655',8,24,1,'捕食','日行','000 820 000','常在有水流的砂石浅滩追逐小鱼和昆虫。'],
+ ['宽鳍鱲','bars','74b5b2','e1866f',6,17,1,'虫食','日行','000 920 000','多在溪流中上层群游，繁殖期雄鱼色彩鲜明。'],
+ ['光唇鱼','bands','a7a77d','b48a57',9,25,1,'植食','日行','000 803 000','贴近溪底岩石，刮食石面附着的藻类。'],
+ ['子陵吻虾虎鱼','goby','a69271','806542',4,10,1,'虫食','日行','000 705 201','贴着浅水石块停栖，伺机捕食小型动物。'],
+ ['棒花鱼','dots','b2a375','b29d77',6,13,1,'底食','日行','302 602 402','在沙砾底部寻找小型底栖动物。'],
+ ['鳜鱼','perch','a4ab71','908254',13,48,2,'捕食','夜行','101 008 304','靠石块或障碍物隐蔽，常在夜间伏击小鱼。'],
+ ['鲇鱼','cat','687467','484a37',15,55,2,'捕食','夜行','000 005 307','头宽而扁，常在深水乱石附近藏身。'],
+ ['大口鲇','cat','858b80','495a55',25,82,2,'捕食','夜行','000 000 105','多在深水区活动，大口适于捕食鱼类。'],
+ ['翘嘴鲌','silver','adc7da','647991',20,68,2,'捕食','晨昏','030 080 180','下颌上翘，常在开阔水域的中上层追鱼。'],
+ ['红鳍原鲌','silver','b2c6bb','df7242',16,46,0,'捕食','晨昏','020 040 360','在中上层游弋，腹鳍和臀鳍透出红色。'],
+ ['蒙古鲌','silver','bdc3bd','c88562',18,57,2,'捕食','晨昏','000 000 170','多在江湖中上层追捕小鱼。'],
+ ['赤眼鳟','redEye','b5ae84','bd7357',14,38,0,'杂食','日行','120 230 560','眼的上缘有红斑，常在流水的中上层觅食。'],
+ ['长春鳊','deep','9ab0ba','748199',12,36,0,'植食','日行','130 020 650','在江河和湖汊中结群活动，取食水生植物。'],
+ ['鳡鱼','silver','a0aa92','716e4e',35,95,2,'捕食','晨昏','000 000 040','体形修长，在宽阔水域快速追逐鱼群。'],
+ ['银鲴','line','b4bfb7','788c82',13,34,1,'杂食','日行','000 102 306','常在河床附近取食藻类和有机碎屑。'],
+ ['圆吻鲴','scales','a4b39a','cc9457',13,35,1,'植食','日行','000 403 205','以口部刮取水底附着物。'],
+ ['花䱻','dots','c4ae7d','b37f4c',10,30,1,'底食','全时','000 202 508','常在江河砂砾底觅食，体侧有成排斑点。'],
+ ['蛇鮈','dots','b3b3a1','84795f',9,23,1,'底食','全时','000 000 308','身体细长，在流水河床附近寻找食物。'],
+ ['铜鱼','line','c7a467','aa793f',16,45,1,'底食','全时','000 000 007','偏好江河流水，主要在河槽底层活动。','湖南省将铜鱼的野外种群列为地方重点保护动物。'],
+ ['江黄颡鱼','cat','c5a249','72634c',11,33,1,'底食','夜行','000 000 306','在江河近底层活动，利用口须探查食物。']
+];
+for(const [name,kind,body,fin,min,max,habitat,diet,activity,pattern,note,observe] of catalog){
+ const weights=pattern.replaceAll(' ','').split('').map(Number);
+ SPECIES.push({name,kind,body:'#'+body,fin:'#'+fin,accent:'#f4eacd',min,max,habitat,diet,activity,weights,note,observe,
+  speed:['cat','loach','goby','eel'].includes(kind)?.7:kind==='silver'?1.4:1});
+}
+const WILD=catalog.map((_,i)=>START+i);
+const localSpecies=z=>WILD.filter(id=>SPECIES[id].weights.slice(z*3,z*3+3).some(Boolean));
+function chances(zone,spot,day,bait){
+ const pool=[];
+ let sum=0;
+ for(const id of WILD){
+  const s=SPECIES[id];
+  const weight=s.weights[zone*3+spot]*HOURS[s.activity][day]*DIETS[s.diet][bait];
+  if(weight>0){sum+=weight;pool.push({id,weight});}
+ }
+ return pool.map(p=>({id:p.id,prob:p.weight/sum})).sort((a,b)=>b.prob-a.prob);
+}
+function sampleFish(pool,rng=Math.random){
+ let x=rng();
+ for(const item of pool){x-=item.prob;if(x<0)return item.id;}
+ return pool.at(-1).id;
+}
+function percent(p){return p<.0005?'＜0.1%':(100*p).toFixed(1)+'%';}
+function whereToFind(id,zone){
+ let best=null;
+ for(let i=0;i<3;i++)for(let d=0;d<TIMES.length;d++)for(let b=0;b<BAITS.length;b++){
+  const match=chances(zone,i,d,b).find(p=>p.id===id);
+  if(match&&(!best||match.prob>best.prob))best={spot:i,day:d,bait:b,prob:match.prob};
+ }
+ return best;
+}
+
+</script>
+<script>
+'use strict';
+// Illustrated side views, nose at 0, end of tail at 200, facing left.
+// Profiles sample the back and belly at fixed fractions of snout-to-peduncle length.
+// Head = eye x, y, radius, operculum x, jaw. Fin = start, end, height.
+// Tail = half span, fork depth (negative means round). Colours run back to belly, then fin.
+const fieldFish=(()=>{
+const models=new Map();
+function shape(name,L,top,low,head,dorsal,anal,tail,colors,scales,mark,detail){
+ const [back,side,belly,fin]=colors.split(' ').map(h=>'#'+h);
+ models.set(name,{name,L,top,low,head,dorsal,anal,tail,back,side,belly,fin,scales,mark,detail});
+}
+shape('鲫鱼',158,[3,-4,-12,-21,-28,-31,-27,-18,-10,-9],[3,10,17,23,28,29,24,16,10,9],
+ [16,-2,5.3,36,'small'],[57,126,18],[108,127,14],[32,19],'545945 b2ad85 fdeed0 867557',7,'gold','背部高而圆，口小无须，背鳍的基底很长。');
+shape('鲤鱼',162,[11,3,-7,-16,-26,-28,-24,-17,-10,-9],[11,15,17,20,24,24,21,16,11,10],
+ [19,0,4.5,39,'carp'],[56,132,18],[115,134,14],[31,18],'644630 d6a048 ffe7aa c56432',8,'carp','吻向前伸，嘴角有须，背部拱起，大鳞带深色边。');
+shape('麦穗鱼',162,[-5,-8,-12,-16,-17,-17,-14,-10,-7,-7],[-5,2,8,12,15,17,14,11,7,6],
+ [15,-5,5,36,'up'],[74,100,17],[111,128,10],[22,14],'4a5140 b4b890 efe7c8 998957',6,'line','嘴小而朝上，深色纵带从吻端穿过眼睛延伸至尾柄。');
+shape('高体鳑鲏',151,[0,-8,-18,-27,-34,-37,-34,-23,-12,-10],[0,9,20,30,37,39,33,22,13,11],
+ [17,-4,7,38,'small'],[64,116,24],[83,119,21],[33,20],'294949 60bca9 f3ac77 da6550',7,'jade','身形短而高，背腹轮廓近似菱形，尾侧有蓝绿色条纹。');
+shape('中华鳑鲏',155,[-2,-8,-17,-22,-27,-28,-24,-16,-10,-9],[-2,7,15,22,28,30,25,17,11,9],
+ [16,-5,6.2,38,'small'],[62,114,19],[88,124,16],[28,18],'465442 b8bd6f ff9359 e96252',6,'rainbow','以繁殖期雄鱼为参考，腹部橘红，尾柄有亮蓝色纵纹。');
+shape('草鱼',159,[3,-6,-13,-17,-20,-21,-19,-14,-10,-9],[3,10,16,19,21,22,19,14,10,9],
+ [17,-3,4.4,36,'plain'],[74,99,17],[112,135,14],[27,17],'3c503d a4ad74 f2e2b5 8e825c',7,'net','头较宽，身体近圆筒形，鳞片边缘连成明显的网纹。');
+shape('团头鲂',154,[1,-7,-17,-27,-36,-40,-32,-20,-10,-8],[1,8,18,27,33,35,29,20,11,8],
+ [15,-3,4.7,32,'small'],[68,91,24],[89,132,14],[33,22],'344b49 94aca2 e9e5c8 576968',5,'bream','小头高背，背鳍短而高，长臀鳍沿着腹部斜向尾柄。');
+shape('乌鳢',172,[0,-6,-11,-14,-15,-14,-14,-13,-11,-10],[0,6,11,14,16,16,15,12,10,9],
+ [16,-5,3.3,46,'big'],[39,166,10],[90,165,8],[18,-10],'24352e 717d58 d4ce99 515d42',4,'snake','头扁口大，背鳍很长，深色斑块交错排列，尾鳍圆。');
+shape('泥鳅',176,[5,0,-7,-10,-11,-10,-9,-8,-7,-7],[5,8,10,11,11,10,9,8,7,7],
+ [16,-2,2.8,32,'loach'],[90,110,11],[124,140,7],[14,-9],'4e3a27 b29151 ffdfa1 a28245',0,'loach','体形细长，嘴边有多对短须，尾柄上方有深斑。');
+shape('大鳞副泥鳅',174,[5,-1,-9,-12,-13,-13,-12,-11,-10,-10],[5,10,12,13,14,14,13,11,10,10],
+ [15,-3,3,33,'loach'],[84,109,13],[121,138,9],[15,-7],'504834 b6a259 f6dfa9 b69b55',3.7,'weather','比泥鳅粗壮，尾柄较高，侧面的鳞片更显眼。');
+shape('黄鳝',200,[0,-4,-7,-7,-6.6,-6.3,-5.5,-4,-2,0],[0,4,7,7,7,6.5,5.5,4,2,0],
+ [10,-1.5,1.85,26,'eel'],null,null,null,'55311b c58b30 ffda72 c58b30',0,'eel','身体像长带，头后没有胸鳍，尾端逐渐收成细尖。');
+shape('黄颡鱼',160,[3,-4,-10,-15,-19,-17,-14,-10,-8,-8],[3,10,15,18,19,18,14,10,8,8],
+ [16,-3,3.8,41,'whisker'],[46,72,23],[97,131,12],[26,19],'483c28 d1a73c ffe787 a57a31',0,'yellow','长口须，黄色体侧有深色斑块，背鳍后还有脂鳍。');
+shape('白条鱼',157,[-9,-10,-11,-14,-15,-15,-14,-11,-7,-6],[-9,0,8,14,17,18,16,11,7,6],
+ [16,-4,5,37,'up'],[86,108,17],[99,134,11],[24,17],'344e56 b1d2d5 f6f9ee 7b9ba1',4,'white','身体纤细，背线平缓，银白色腹缘比背缘更弯。');
+shape('鲢鱼',157,[-6,-11,-14,-17,-23,-25,-22,-17,-10,-8],[-6,5,15,23,27,28,25,17,10,9],
+ [19,5,4.6,46,'filter'],[82,103,20],[99,135,12],[30,19],'395b63 c4d9d7 fffff5 73979d',3.3,'white','眼睛在头侧偏下，身体银白，头部比鳙鱼小。');
+shape('鳙鱼',158,[-7,-14,-18,-21,-25,-26,-22,-15,-9,-8],[-7,7,20,26,30,30,25,16,10,8],
+ [21,7,5.4,59,'filter'],[88,107,18],[110,137,12],[32,20],'243c42 86a9a5 e4e4c7 526b70',0,'marble','头部宽大，眼位比鲢鱼更低，灰黑云斑散布在体侧。');
+shape('青鱼',162,[2,-3,-11,-16,-19,-19,-17,-13,-10,-9],[2,8,14,17,19,18,16,13,10,9],
+ [20,-3,3.7,39,'plain'],[74,98,16],[116,136,13],[25,15],'192d36 537883 bbc8bc 2e4552',6.6,'dark','身体长而结实，体色偏青黑，鳍的颜色也深。');
+shape('马口鱼',156,[-6,-8,-11,-14,-16,-17,-15,-10,-7,-7],[-6,1,9,14,16,18,16,11,8,7],
+ [23,-4,4.8,43,'notch'],[80,102,19],[104,135,15],[26,16],'354f56 8ebbc0 f6d6aa e47a4d',4.5,'horse','嘴裂长，颌缘有凹口，体侧泛蓝并带有横斑。');
+shape('宽鳍鱲',151,[-4,-9,-14,-17,-19,-19,-17,-13,-9,-8],[-4,5,12,17,21,22,20,14,9,8],
+ [16,-5,5.1,35,'plain'],[76,99,21],[99,131,26],[29,18],'294e54 7bcacd f5dbb0 f47757',4.8,'chub','以雄鱼为参考，体侧有彩色横带，臀鳍宽大醒目。');
+shape('光唇鱼',160,[9,0,-11,-17,-21,-23,-20,-13,-9,-9],[9,13,17,19,20,20,17,12,9,8],
+ [18,-3,4.6,34,'under'],[71,99,23],[113,131,13],[27,18],'4c513b cabd75 fceac0 b78c42',6.5,'bands','吻部圆钝，口朝下，侧面有数条宽暗带。');
+shape('子陵吻虾虎鱼',166,[1,-6,-13,-14,-14,-13,-12,-11,-10,-9],[1,9,15,16,15,14,12,10,9,9],
+ [16,-10,5,40,'big'],[46,79,20],[94,142,12],[18,-13],'443c32 a89b72 ead6a5 937c4e',4,'goby','眼睛靠近头顶，背鳍分成两段，胸鳍像把小扇子。');
+shape('棒花鱼',163,[7,0,-8,-13,-16,-16,-13,-10,-8,-7],[7,10,13,15,15,15,13,10,8,7],
+ [20,-4,4.5,40,'under'],[71,94,16],[114,131,10],[21,12],'544738 bca879 fce4b3 a98859',5,'blotch','头部粗，腹面较平，体侧有一列醒目的深色斑块。');
+shape('鳜鱼',163,[-9,-11,-16,-24,-31,-32,-28,-20,-11,-11],[-9,3,14,23,29,30,24,17,12,11],
+ [21,-7,5.6,53,'bass'],[44,144,18],[101,139,17],[26,-11],'37472d a2aa55 f7e2a3 8d9152',0,'mandarin','大口斜裂，背鳍前半有一排硬棘，身上有不规则迷彩斑块。');
+shape('鲇鱼',178,[-2,-7,-11,-14,-16,-16,-13,-10,-7,-6],[-2,7,14,17,18,15,11,8,6,6],
+ [13,-5,2.9,40,'silurus'],[54,63,9],[66,178,10],[13,-7],'293c3a 627c69 caca98 566c59',0,'silurus','头扁眼小，背鳍短小，臀鳍从腹部一直延伸到尾部。');
+shape('大口鲇',180,[-4,-9,-14,-17,-19,-17,-12,-8,-6,-5],[-4,5,14,19,21,17,11,7,5,5],
+ [17,-6,2.7,52,'silurus'],[58,68,8],[74,180,11],[12,-7],'29393d 70847d dcd7b6 647774',0,'sheat','头部宽扁，下颌前伸，口裂明显超过眼睛。');
+shape('翘嘴鲌',160,[-17,-11,-12,-14,-16,-18,-16,-12,-7,-6],[-17,-1,9,14,18,20,18,13,8,6],
+ [19,-5,4.6,42,'hook'],[89,109,20],[102,139,13],[27,20],'203c4c 98bdcc f5f6ec 4a6470',3.5,'blade','下颌陡然上翘，背线较平，身体修长而侧扁。');
+shape('红鳍原鲌',155,[-8,-10,-14,-19,-22,-22,-20,-14,-9,-8],[-8,1,12,19,23,24,20,14,9,7],
+ [17,-5,5,36,'up'],[80,101,20],[95,132,15],[30,19],'364c50 b7cfbe fff1cf d85636',5,'redfin','身体较高，头后背部隆起，腹鳍和臀鳍透红。');
+shape('蒙古鲌',158,[-9,-10,-12,-14,-17,-19,-17,-12,-8,-7],[-9,2,12,18,21,22,18,13,8,7],
+ [19,-4,4.4,39,'up'],[84,105,18],[100,135,12],[28,18],'635b4a bdbca1 fff4db ce9958',4.3,'mongol','头背平直，尾鳍下叶偏橘红，口部没有翘嘴鲌那么陡。');
+shape('赤眼鳟',160,[2,-4,-11,-16,-19,-20,-17,-12,-9,-8],[2,9,15,17,20,21,18,13,9,8],
+ [18,-3,4.8,37,'plain'],[76,98,18],[116,135,13],[27,17],'425245 b6b17d f7e6be a56641',6,'ruby','眼睛上缘有一抹鲜红，鳞片上的暗点排列成细纹。');
+shape('长春鳊',152,[0,-5,-13,-22,-28,-31,-27,-17,-10,-8],[0,7,15,22,28,31,28,20,11,8],
+ [15,-3,4.8,31,'small'],[72,91,22],[76,134,14],[33,21],'405762 a2bbc0 f8f4da 718995',5,'bream','小头侧扁，腹部向后延伸出很长的臀鳍。');
+shape('鳡鱼',164,[-3,-5,-8,-11,-13,-14,-13,-10,-6,-6],[-3,2,7,11,13,15,13,10,7,6],
+ [25,-3,3.6,42,'long'],[92,111,16],[112,135,12],[24,17],'384740 a7af8b fbf0c5 8a8660',4,'pike','吻部长而尖，身体呈梭形，背鳍位置靠后。');
+shape('银鲴',157,[7,0,-10,-16,-21,-22,-19,-13,-8,-7],[7,11,16,18,20,20,18,13,8,7],
+ [17,-3,4.3,34,'under'],[70,95,19],[107,132,12],[26,17],'465c60 bbd0cd fff9df 8e9890',5,'silver','背部青灰，侧面银亮，嘴小而偏下。');
+shape('圆吻鲴',160,[6,-3,-13,-18,-22,-22,-18,-13,-9,-8],[6,12,16,18,20,19,16,12,9,8],
+ [17,-4,4.2,35,'scrape'],[67,94,22],[110,131,14],[29,19],'48574b a6b493 fff0c4 d18446',5.6,'round','圆吻突出，嘴开在吻部下方，下颌边缘较平直。');
+shape('花䱻',161,[9,4,-7,-13,-16,-17,-15,-10,-8,-7],[9,12,14,16,17,17,14,11,8,7],
+ [22,-4,4,41,'under'],[69,94,20],[115,134,11],[25,17],'544939 bba67f f7e3b5 b58751',5,'barbel','吻较长，背部和体侧带有深色斑点，口角有须。');
+shape('蛇鮈',166,[6,1,-6,-10,-12,-13,-11,-8,-6,-5],[6,9,11,12,13,13,11,8,6,5],
+ [22,-3,3.6,42,'under'],[71,96,15],[116,134,10],[21,13],'49564e bfbfab fcebd1 918367',4,'gudgeon','鱼身窄长，吻尖而突出，口角长有一对须。');
+shape('铜鱼',161,[9,5,-6,-13,-18,-19,-16,-11,-7,-6],[9,12,15,17,18,17,14,10,7,6],
+ [24,-2,3.6,41,'under'],[62,90,21],[112,132,13],[27,19],'755338 cf9a54 f8e4b4 b9773f',5,'bronze','体侧有铜色光泽，吻部向前突出，尾柄细长。');
+shape('江黄颡鱼',155,[2,-3,-9,-13,-16,-16,-13,-9,-6,-6],[2,9,13,16,17,17,14,9,7,6],
+ [17,-3,3.6,40,'whisker'],[43,67,22],[96,128,12],[27,21],'3b4031 a79756 ead495 827344',0,'river','头部稍扁，长须向后延伸，尾鳍叉口深，体色偏灰黄。');
+
+// Both the body outline and the roots of the fins follow the same contour.
+const stations=[0,.035,.115,.2,.30,.45,.6,.75,.9,1];
+function contour(m,points,x){
+ const u=clamp(x/m.L,0,1);
+ let j=0;
+ while(j<8&&u>stations[j+1])j++;
+ const k=(u-stations[j])/(stations[j+1]-stations[j]);
+ const a=points[j],b=points[j+1],d=b-a;
+ const slope=(p,q)=>p*q<=0?0:2*p*q/(p+q);
+ const s=j?slope(a-points[j-1],d):d;
+ const e=j<8?slope(d,points[j+2]-b):d;
+ return a+k*(s+k*(3*d-2*s-e+k*(s+e-2*d)));
+}
+const above=(m,x)=>contour(m,m.top,x),below=(m,x)=>contour(m,m.low,x);
+function paint(c,path,fill,stroke,width=.42){
+ if(typeof path==='string')path=new Path2D(path);
+ if(fill){c.fillStyle=fill;c.fill(path)}
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(path)}
+}
+function gradient(c,x,y,X,Y,colors){
+ const f=c.createLinearGradient(x,y,X,Y);
+ colors.forEach((color,i)=>f.addColorStop(i/(colors.length-1),color));
+ return f;
+}
+function pencil(c,x,y,X,Y,color,w=.4){
+ c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=w;c.stroke();
+}
+function surface(width,height,x,y){
+ const canvas=document.createElement('canvas');
+ canvas.width=width*2;canvas.height=height*2;
+ const c=canvas.getContext('2d');
+ c.scale(2,2);c.translate(x,y);c.lineCap='round';c.lineJoin='round';
+ return c;
+}
+function fin(c,m,range,upper,style='sail',ink=m.fin){
+ if(!range)return;
+ const [start,end,h]=range,d=upper?-1:1,edge=x=>upper?above(m,x):below(m,x);
+ const rays=Math.max(7,Math.floor((end-start)/3.3));
+ const rim=[],roots=[];
+ for(let i=0;i<=rays;i++){
+  const k=i/rays,x=start+(end-start)*k;
+  let f=1-.62*Math.pow(k,.48)-.095*Math.sin(Math.PI*k),sweep=h*(.46+.52*k);
+  if(style==='sail'&&end-start>38){
+   f=.96-.51*Math.sqrt(k)+.08*Math.sin(5*k);
+   sweep=h*(.3+.36*k);
+  }
+  if(style==='sail'&&end-start<15){
+   f=.95-.59*k*k;
+   sweep=h*(.6+.72*k);
+  }
+  if(style==='ribbon'){f=.25+.75*Math.sin(Math.PI*k)**.4;sweep=h*.66}
+  if(style==='fan'){f=.55+.45*Math.sin(Math.PI*k);sweep=h*(.29+.63*k)}
+  if(style==='saw'){f=.55+.46*Math.sin(Math.PI*k);sweep=4+4*k}
+  if(style==='tip'){sweep=h*(.2+k*.64);f=1-.6*Math.sqrt(k)-.14*Math.sin(Math.PI*k)}
+  const y=edge(x),tip=[x+sweep,y+f*d*h];
+  if(i){
+   const prev=rim.at(-1);rim.push([(prev[0]+tip[0])*.5,(prev[1]+tip[1])*.5-d*(style==='saw'?4:.42)]);
+  }
+  rim.push(tip);roots.push([x,y-2*d]);
+ }
+ const p=new Path2D();
+ for(const v of [...roots,...rim.slice().reverse()])p.lineTo(...v);
+ p.closePath();
+ const y=edge(start);
+ paint(c,p,gradient(c,start,y,start,y+d*h,[m.back+'dd',ink+'df',ink+'ba']),m.back+'bb',.5);
+ c.save();c.clip(p);
+ for(let i=0;i<=rays;i++){
+  const [x0,y0]=roots[i],[x1,y1]=rim[i*2];
+  pencil(c,x0,y0,x1,y1,m.back+'95',.7);
+  pencil(c,x0+.7,y0,x1+.45,y1,'#fff5bd93',.45);
+  if(['goby','barbel','blotch','mandarin','snake'].includes(m.mark))
+   for(const k of [.38,.74])ellipse(c,x0+(x1-x0)*k,y0+(y1-y0)*k,.69,.76,m.back+'b0');
+ }
+ c.restore();
+}
+function caudal(m){
+ if(!m.tail)return;
+ const c=surface(68,84,10,42),[h,notch]=m.tail,l=200-m.L,a=m.top[9],b=m.low[9];
+ const p=new Path2D();
+ p.moveTo(-6,a+1);p.bezierCurveTo(4,a,l*.5,-h,l-(notch>0?0:6),-h);
+ if(notch>0){
+  p.bezierCurveTo(l-3,-h*.62,l-notch,-h*.24,l-notch,0);
+  p.bezierCurveTo(l-notch,h*.22,l-3,h*.66,l,h);
+ }else p.bezierCurveTo(l+3,-h*.79,l+3,h*.74,l-6,h);
+ p.bezierCurveTo(l*.52,h,6,b,-6,b-1);p.closePath();
+ const ink=m.mark==='redfin'?'#95775e':m.fin;
+ const fade=m.mark==='mongol'?'#e15826':ink;
+ paint(c,p,gradient(c,0,-h,0,h,[ink+'eb',ink+'bd',m.side+'d9',fade+'bf',fade+'ef']),m.back+'b5',.55);
+ c.save();c.clip(p);
+ for(let i=-9;i<=9;i++){
+  const k=i/9,x=notch>0?l-notch*(1-Math.abs(k)**1.6):l-5*k*k,y=h*k;
+  const u=k*b*.7;
+  pencil(c,0,u,x,y,m.back+'a0',.56);
+  pencil(c,1,u+.4,x,y+.64,'#fff9d486',.45);
+  if(['goby','snake','blotch','barbel','perch','mandarin'].includes(m.mark))
+   for(const j of [.38,.61,.82])ellipse(c,x*j,u+(y-u)*j,.95,.81,m.back+'b5');
+ }
+ if(m.mark==='river')for(const k of [-1,1])pencil(c,0,0,l*.94,k*h*.91,'#3534289e',2.4);
+ c.restore();return c.canvas;
+}
+function fins(c,m){
+ const k=m.mark;
+ if(k==='eel')return;
+ const ribbon=['snake','silurus','sheat'].includes(k);
+ let dorsal=m.fin;
+ if(['carp','redfin','ruby','chub','mongol','round'].includes(k))dorsal=m.back;
+ if(k==='mandarin'){
+  fin(c,m,[45,103,19],true,'saw');
+  fin(c,m,[101,143,16],true,'fan');
+ }else{
+  fin(c,m,m.dorsal,true,ribbon?'ribbon':k==='goby'?'fan':m.dorsal[2]>20?'tip':'sail',dorsal);
+  if(k==='goby')fin(c,m,[83,143,14],true,'ribbon');
+  if(['yellow','river'].includes(k))fin(c,m,[98,139,7],true,'ribbon');
+ }
+ fin(c,m,m.anal,false,ribbon?'ribbon':k==='mandarin'?'fan':'sail');
+ const x=k==='goby'?47:k==='blade'?71:m.L*.5;
+ if(!['silurus','sheat','loach','weather'].includes(k))fin(c,m,[x,x+9,k==='goby'?6:k==='chub'?14:11],false,'sail');
+}
+function outline(m){
+ const p=new Path2D();
+ for(let x=0;x<=m.L;x++)p.lineTo(x,above(m,x));
+ for(let x=m.L;x>=0;x--)p.lineTo(x,below(m,x));
+ p.closePath();return p;
+}
+function shading(c,m){
+ // Build colour bands along the flank, narrowing toward the tail stalk.
+ const colors=[m.back,m.side,m.side,m.belly,m.belly];
+ const levels=[0,.38,.5,.89,1];
+ for(let x=0;x<m.L;x+=2){
+  const y=above(m,x+1),h=below(m,x+1)-y;
+  const fill=c.createLinearGradient(0,y,0,y+h);
+  colors.forEach((v,i)=>fill.addColorStop(levels[i],v));
+  c.fillStyle=fill;c.fillRect(x,-52,2,104);
+ }
+ const sheen=c.createLinearGradient(0,-29,0,27);
+ sheen.addColorStop(0,'#132f3944');sheen.addColorStop(.29,'#00212a00');
+ sheen.addColorStop(.52,'#fffaf333');sheen.addColorStop(.85,'#b3f5ec14');sheen.addColorStop(1,'#78633a29');
+ c.fillStyle=sheen;c.fillRect(0,-48,m.L,96);
+}
+function scales(c,m,random){
+ const step=m.scales;
+ if(!step)return;
+ const edge=['net','carp','dark'].includes(m.mark);
+ const w=step*.97;
+ for(let j=-10;j<=10;j++){
+  const y=j*w*.79;
+  for(let x=m.head[3]-3+(j%2)*step*.5;x<m.L+step;x+=step){
+   const v=y*Math.max(.41,1-Math.max(0,x/m.L-.56)*1.3);
+   if(v<above(m,x)-3||v>below(m,x)+3)continue;
+   const p=new Path2D();p.moveTo(x-w*.21,v-w*.55);
+   p.quadraticCurveTo(x+w*.84,v,x-w*.21,v+w*.55);
+   p.quadraticCurveTo(x-w*.72,v,x-w*.21,v-w*.55);
+   paint(c,p,random()>.5?'#fff8cc23':'#02191e0a');
+   const lip=new Path2D();lip.moveTo(x-w*.21,v-w*.55);lip.quadraticCurveTo(x+w*.84,v,x-w*.21,v+w*.55);
+   paint(c,lip,null,edge?'#19352e84':'#1d434339',edge?.83:.43);
+   pencil(c,x-.7,v-w*.26,x+w*.16,v-w*.14,'#feffee85',.49);
+   if(m.mark==='ruby'||m.mark==='bream')ellipse(c,x+.15*w,v,.57,.43,'#19352d8f');
+  }
+ }
+}
+function markings(c,m,random){
+ const k=m.mark;
+ function freckles(count,ink,radius,from=0){
+  for(let j=0;j<count;j++){
+   const x=from+random()*(m.L-from),y=above(m,x)+(below(m,x)-above(m,x))*random();
+   const r=(.2+random())*radius;
+   ellipse(c,x,y,r,r*(.4+random()*.61),ink,random()*3);
+  }
+ }
+ function blot(x,y,w,h,ink){
+  const path=new Path2D();
+  for(let j=0;j<19;j++){
+   const a=TAU*j/19,r=.68+random()*.56;
+   path.lineTo(x+w*Math.cos(a)*r,y+h*Math.sin(a)*r);
+  }
+  path.closePath();paint(c,path,ink);
+ }
+ if(k==='rainbow'||k==='jade'){
+  const glow=c.createRadialGradient(59,19,2,59,19,45);
+  glow.addColorStop(0,k==='jade'?'#ed5b6799':'#ff5024d9');glow.addColorStop(1,'#ff6a3200');
+  c.fillStyle=glow;c.fillRect(0,-10,m.L,55);
+  paint(c,'M 58 1 Q 105 -2 158 -4 L 158 3 Q 100 8 58 1','#006082d6','#6df6ff',.9);
+  if(k==='jade')ellipse(c,55,-9,5,4,'#225462e0');
+  pencil(c,76,2,149,-1,'#68e2ee',1.15);
+ }
+ if(k==='line')paint(c,'M 0 -5 Q 48 -1 165 -3 L 165 3 Q 42 4 0 -5','#202d24d6');
+ if(k==='chub'||k==='horse'||k==='bands'){
+  const n=k==='bands'?5:k==='horse'?10:12;
+  for(let i=0;i<n;i++){
+   const x=45+(m.L-53)*i/(n-1),w=k==='bands'?8:3.9;
+   const y=above(m,x),end=below(m,x)*(i%2?.67:.92);
+   const p=new Path2D();
+   p.moveTo(x-w,y);p.quadraticCurveTo(x-1,2,x+w*.4,end);
+   p.quadraticCurveTo(x+w*1.1,1,x+w,y);p.closePath();
+   paint(c,p,k==='bands'?'#252c24ba':k==='horse'?'#3058809e':'#28558ec4');
+   if(k==='chub')pencil(c,x+4,y*.48,x+6,end*.65,'#f2725794',3.2);
+  }
+ }
+ if(k==='snake'||k==='marble'||k==='mandarin'||k==='goby'){
+  const n=k==='goby'?6:9;
+  for(let i=0;i<n;i++){
+   const x=m.head[3]+(m.L-m.head[3])*i/n;
+   blot(x,above(m,x)*.66,5+random()*6,5+random()*7,'#1c2c22a6');
+   blot(x+6,below(m,x)*.22,4+random()*5,4+random()*4,'#10292096');
+  }
+  freckles(k==='marble'?160:65,'#22322672',k==='marble'?3.5:2);
+  if(k==='mandarin'){
+   paint(c,'M6 -8 L70 -27 58 -13 97 2 87 10 49 -6 17 -4Z M92 -34L97 -15 120 4 114 20 106 3 84 -10 77 -29Z','#132a20bd');
+   freckles(80,'#f4d98a9c',1.05);
+  }
+ }
+ if(k==='yellow'||k==='river'){
+  paint(c,'M0 -2 Q53 -2 78 -10 L110 -12 160 -4 160 -24 0 -25Z','#24271ba3');
+  if(k==='yellow'){
+   for(const [x,y,w,h] of [[45,-2,14,12],[73,2,16,9],[107,1,13,7],[142,-1,9,7]])blot(x,y,w,h,'#2d281bae');
+  }else pencil(c,38,0,156,-1,'#292c2488',2.6);
+ }
+ if(['loach','weather','eel','silurus','sheat'].includes(k)){
+  freckles(k==='eel'?200:120,'#2b281c75',k==='eel'?1.1:1.8);
+  if(k==='loach')ellipse(c,m.L-4,-3,3.1,2.7,'#261f16dc');
+  if(k==='weather')pencil(c,38,0,174,0,'#55391e55',2);
+  if(k==='silurus')freckles(110,'#ebdcaf4a',2.5);
+ }
+ if(['blotch','barbel','gudgeon'].includes(k)){
+  const n=k==='gudgeon'?11:k==='barbel'?9:7;
+  for(let i=0;i<n;i++){
+   const x=44+(m.L-49)*i/(n-1);
+   blot(x,Math.sin(i*4),k==='blotch'?6:3.6,k==='gudgeon'?2.1:4,'#372e26c7');
+   blot(x-3,above(m,x),5,5,'#503c27a6');
+  }
+  freckles(95,'#3f352882',.95);
+ }
+ if(k==='bronze')pencil(c,40,-2,156,-1,'#fff7afaf',1.5);
+ if(k==='pike')pencil(c,38,-2,161,-1,'#27413b61',1);
+ if(m.scales){
+  const path=new Path2D();path.moveTo(m.head[3],0);
+  path.quadraticCurveTo(88,k==='blade'?16:7,m.L,0);
+  c.save();c.setLineDash([.84,1.9]);paint(c,path,null,'#172c397a',.66);c.restore();
+ }
+ freckles(440,'#fdf8d64c',.38);
+}
+
+function face(c,m){
+ const [x,y,r,g,jaw]=m.head;
+ const ink='#19282be6',lip=m.top[0];
+ if(jaw!=='eel'){
+  const a=above(m,g),b=below(m,g);
+  const arch=new Path2D();arch.moveTo(g*.7,a*.73);
+  arch.bezierCurveTo(g+1,a*.57,g+3,b*.57,g*.84,b*.86);
+  const cheek=new Path2D(arch);cheek.quadraticCurveTo(g*.22,b*.72,0,lip);
+  cheek.lineTo(0,a);cheek.closePath();
+  c.save();c.clip(outline(m));
+  paint(c,cheek,gradient(c,x,a,g,b,[m.back+'40',m.side+'61','#f3ddb44f']));
+  c.restore();
+  paint(c,arch,null,'#152e3294',1.05);
+  c.save();c.translate(-1,0);paint(c,arch,null,'#fffde37d',.78);c.restore();
+  paint(c,'M'+g*.64+' '+a*.13+' Q'+g*.91+' '+b*.33+' '+g*.74+' '+b*.67,null,'#2333376c',.65);
+  if(!['cat','silurus','whisker'].includes(jaw))ellipse(c,g*.78,b*.41,3.8,1.7,'#e0906244',.51);
+ }
+ const mouths={
+  small:[9,lip+1],plain:[13,lip+1],carp:[12,10],under:[14,lip+3],scrape:[13,12],
+  up:[13,2],filter:[13,3],whisker:[18,6],loach:[10,8],eel:[11,2],big:[25,3],
+  silurus:[m.mark==='sheat'?36:27,4],bass:[31,9],notch:[24,5],hook:[10,3],long:[23,4]
+ };
+ const [end,height]=mouths[jaw];
+ const mouth=new Path2D();
+ if(jaw==='hook'){
+  paint(c,'M0 -17 Q-2 -4 10 4 L9 -5 3 -9Z',m.side,m.back,.67);
+  mouth.moveTo(2,lip);mouth.quadraticCurveTo(2,-6,10,3);
+ }else if(jaw==='notch'){
+  mouth.moveTo(0,lip);mouth.lineTo(6,-1);mouth.lineTo(9,-3);mouth.lineTo(11,1);mouth.lineTo(end,height);
+ }else{
+  mouth.moveTo(['under','loach','scrape'].includes(jaw)?2:0,lip+(['under','scrape'].includes(jaw)?3:0));
+  mouth.quadraticCurveTo(end*.54,height+1.3,end,height);
+ }
+ c.save();c.translate(.25,1.1);paint(c,mouth,null,m.belly+'bb',1.6);c.restore();
+ paint(c,mouth,null,ink,['bass','silurus','big','hook'].includes(jaw)?1.47:.91);
+ ellipse(c,x*.44,(lip+y)*.5-1,.86,.57,m.back);
+ const iris=m.mark==='ruby'?'#e93318':['rainbow','jade','chub'].includes(m.mark)?'#ff9c52':'#e9bc66';
+ ellipse(c,x,y,r+1.05,r+.95,'#122128be');
+ const gold=gradient(c,x,y-r,x,y+r,[iris,'#ffe49e','#815733','#ffecae']);
+ ellipse(c,x,y,r,r,gold);
+ ellipse(c,x-.06*r,y,r*.72,r*.74,'#0a1a20');
+ ellipse(c,x-.3*r,y-.35*r,.23*r,.19*r,'#fffff5');
+ ellipse(c,x+.39*r,y+.3*r,.09*r,.09*r,'#fffbd9a8');
+}
+function barbels(c,m){
+ const j=m.head[4],y=m.top[0];
+ const lengths=j==='whisker'?[68,46,23,13]:j==='silurus'?[49,22]:j==='carp'?[18,10]:
+  j==='loach'?[15,12,9,6,4]:['barbel','gudgeon','bronze'].includes(m.mark)?[18]:[];
+ lengths.forEach((len,i)=>{
+  const p=new Path2D(),x=2+(i%2)*3;
+  if(j==='whisker'&&i===1){
+   p.moveTo(8,y-6);p.quadraticCurveTo(18,y-19,43,y-11);
+  }else{
+   p.moveTo(x,y+1);
+   p.bezierCurveTo(x-6,y+8,len*.17,y+8+len*.33,len-(j==='loach'?10:0),y+6+len*.28);
+  }
+  paint(c,p,null,'#fbe6b498',1.66);paint(c,p,null,'#423327e8',.95);
+ });
+}
+function build(m){
+ const c=surface(224,136,12,68);
+ let seed=m.name.charCodeAt(0)*37+m.name.length;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ fins(c,m);
+ const p=outline(m);
+ c.save();c.clip(p);
+ shading(c,m);
+ scales(c,m,random);markings(c,m,random);
+ const sheen=c.createLinearGradient(0,-20,0,20);
+ sheen.addColorStop(0,'#3c493d00');sheen.addColorStop(.37,'#fafcff23');sheen.addColorStop(.55,'#f3fafd00');sheen.addColorStop(1,'#fffcc624');
+ c.fillStyle=sheen;c.fillRect(0,-42,m.L,84);
+ c.restore();
+ paint(c,p,null,m.back+'b8',.75);
+ face(c,m);
+ barbels(c,m);
+ const joint=m.head[3],height=below(m,joint)*.45;
+ const pec=surface(66,56,4,15);
+ if(m.mark!=='eel'){
+  const len=m.mark==='marble'?52:m.mark==='filter'?41:m.mark==='loach'?17:31;
+  pec.scale(len/32,m.mark==='goby'?1.45:m.mark==='loach'?.57:1);
+  const shape=m.mark==='goby'?'M1 -2 Q20 -9 29 -5 Q39 5 26 14 Q10 15 0 5Z':'M0 -2 Q9 -1 33 12 Q26 16 14 15 Q5 13 0 4Z';
+  paint(pec,shape,gradient(pec,0,0,28,14,[m.back+'f5',m.fin+'ce',m.fin+'a2']),m.back+'96',.66);
+  for(let i=0;i<7;i++){
+   const x=m.mark==='goby'?28:30-i*2.6,h=m.mark==='goby'?i*2.7-4:11+i*.45;
+   pencil(pec,1,i*.9-1,x,h,i%2?'#fff6be93':'#2b32184a',.56);
+  }
+ }
+ m.art={body:c.canvas,tail:caudal(m),pectoral:pec.canvas,joint,height};
+ return m.art;
+}
+// Downsample once per size so thin rays and scales don't shimmer in motion.
+function tankArt(full,width){
+ const factor=width<55?8:width<110?4:width<220?2:1;
+ if(factor===1)return full;
+ if(!full.levels)full.levels={};
+ if(full.levels[factor])return full.levels[factor];
+ function reduce(source){
+  if(!source)return null;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.ceil(source.width/factor);
+  canvas.height=Math.ceil(source.height/factor);
+  const brush=canvas.getContext('2d');
+  brush.imageSmoothingQuality='high';
+  brush.drawImage(source,0,0,canvas.width,canvas.height);
+  return canvas;
+ }
+ return full.levels[factor]={body:reduce(full.body),tail:reduce(full.tail),
+  pectoral:reduce(full.pectoral),joint:full.joint,height:full.height};
+}
+function draw(c,f,x,y,size,t,preview){
+ const m=models.get(SPECIES[f.sp].name);
+ const full=m.art||build(m);
+ const art=preview?full:tankArt(full,size*2.24*dpr);
+ const beat=(f.beat??t*.12*SPECIES[f.sp].speed)+f.phase;
+ const wave=preview?0:Math.sin(beat),power=f.panic?1.5:1;
+ // Preserve the two-radius in-tank footprint used for picking and separation.
+ const scale=size*(preview?.0195:.0112);
+ c.save();c.translate(x,y);c.rotate(f.angle||0);
+ c.scale(-(f.dir||1)*scale*(f.turn??1),scale);
+ c.translate(-99,0);
+ const long=['eel','loach','weather','snake','silurus','sheat'].includes(m.mark);
+ // The rear spine follows a travelling wave. The caudal fin pivots at the last joint.
+ const bend=x=>{
+  const k=clamp((x-24)/(m.L-24),0,1);
+  const amplitude=m.mark==='eel'?17:6;
+  return (preview?Math.sin(k*5.5)*.6:Math.sin(beat-k*5.5)*power)*k*amplitude;
+ };
+ if(art.tail){
+  c.save();c.translate(m.L,long?bend(m.L):0);
+  const wag=long?Math.sin(beat-5.5):wave;
+  c.rotate(preview?0:wag*power*.165);
+  c.scale(preview?1:1-.14*wag*wag,1);
+  c.drawImage(art.tail,-10,-42,68,84);c.restore();
+ }
+ if(long){
+  const px=art.body.width/224;
+  c.drawImage(art.body,0,0,44*px,art.body.height,-12,-68,44,136);
+  for(let start=32;start<m.L;start+=10){
+   const end=Math.min(m.L,start+10);
+   const h=bend(start),slope=(bend(end)-h)/(end-start);
+   c.save();c.transform(1,slope,0,1,start,h);
+   c.drawImage(art.body,(start+11)*px,0,(end-start+2)*px,art.body.height,-1,-68,end-start+2,136);
+   c.restore();
+  }
+ }else c.drawImage(art.body,-12,-68,224,136);
+ if(m.mark!=='eel'){
+  c.translate(art.joint,art.height+(long?bend(art.joint):0));
+  c.rotate(.12+wave*.17);
+  c.drawImage(art.pectoral,-4,-15,66,56);
+ }
+ c.restore();
+}
+return {models,draw};
+})();
+
+</script>
+<script>
+function ellipse(c,x,y,rx,ry,color,rotation=0){c.beginPath();c.ellipse(x,y,rx,ry,rotation,0,TAU);c.fillStyle=color;c.fill();}
+function drawFish(c,f,x,y,size,t,preview=false){
+ if(f.sp>=START)return fieldFish.draw(c,f,x,y,size,t,preview);
+ const sp=SPECIES[f.sp],beat=f.beat??t*.12*sp.speed,wag=Math.sin(beat+f.phase)*(f.panic?1.9:1),dir=f.dir||1;
+ c.save();c.translate(x,y);c.rotate(f.angle||0);c.scale(dir*(f.turn??1),1);c.globalAlpha=preview?1:.65+f.hunger*.35;
+ // The tail flexes independently from the body.
+ if(sp.kind==='eel'||sp.kind==='loach'){
+  c.scale(size,size);
+  const bend=Math.sin(beat+f.phase)*(f.panic?.43:.31);
+  c.beginPath();c.moveTo(.75,-.09);c.bezierCurveTo(.02,-.41,-.65,bend-.14,-1.5,-bend*.72);
+  c.bezierCurveTo(-.84,bend+.24,.06,.16,.72,.105);c.quadraticCurveTo(.97,.03,.75,-.09);
+  c.fillStyle=sp.body;c.fill();c.clip();
+  for(let i=0;i<45;i++)ellipse(c,.55-(i%15)*.13,Math.sin(i*6.8)*.12,.024,.018,sp.fin);
+  ellipse(c,.63,-.046,.046,.045,'#2a291e');ellipse(c,.645,-.06,.014,.014,'#fff');c.restore();return;
+ }
+ if(sp.kind==='cat'||sp.kind==='snake'||sp.kind==='silver'||sp.kind==='dots'||sp.kind==='line')c.scale(1.07,.66);
+ if(sp.kind==='deep'||sp.kind==='band'||sp.kind==='perch')c.scale(.91,1.24);
+ if(sp.kind==='goby')c.scale(.95,.72);
+ if(sp.kind==='perch')for(let i=0;i<9;i++){
+  const x=size*(.25-.09*i);
+  c.beginPath();c.moveTo(x,-size*.24);c.lineTo(x-size*.1,-size*(.51+.06*Math.sin(i)));c.lineTo(x-size*.13,-size*.25);
+  c.fillStyle=sp.fin;c.fill();
+ }
+ if(sp.kind==='veil'||sp.kind==='star'){
+  c.save();c.scale(size,size);
+  for(const flip of [1,-1]){
+   c.save();c.scale(1,flip);c.beginPath();c.moveTo(.1,-.18);c.bezierCurveTo(-.6,-.5,-1.1,-.32,-1.63,-.84+wag*.18);c.quadraticCurveTo(-1.4,.14,-.36,0);c.fillStyle=sp.fin+'bd';c.fill();c.restore();
+  }
+  c.restore();
+ }
+ c.save();c.translate(-size*.73,0);c.rotate(wag*.19);c.beginPath();c.moveTo(size*.15,0);c.bezierCurveTo(-size*.16,-size*.14,-size*.25,-size*.45,-size*.55,-size*.45);c.quadraticCurveTo(-size*.43,0,-size*.55,size*.45);c.bezierCurveTo(-size*.25,size*.45,-size*.16,size*.14,size*.15,0);c.fillStyle=sp.fin;c.globalAlpha*=.82;c.fill();c.strokeStyle=sp.accent+'50';c.lineWidth=.7;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(0,0);c.lineTo(-size*.46,k*size*.17);c.stroke();}c.restore();
+ c.beginPath();c.moveTo(-size*.52,-size*.22);c.quadraticCurveTo(-size*.2,-size*.7,size*.22,-size*.4);c.lineTo(size*.48,-size*.15);c.closePath();c.fillStyle=sp.fin+'b0';c.fill();
+ c.beginPath();c.moveTo(-size*.1,size*.2);c.quadraticCurveTo(-size*.1,size*.68,-size*.47,size*.48);c.lineTo(-size*.45,size*.2);c.fill();
+ const ry=size*(sp.kind==='arowana'?.25:sp.kind==='neon'?.3:.43),grad=c.createLinearGradient(0,-ry,0,ry);grad.addColorStop(0,sp.accent);grad.addColorStop(.28,sp.body);grad.addColorStop(.8,sp.body);grad.addColorStop(1,sp.fin);
+ c.beginPath();c.moveTo(size*.84,-size*.04);c.bezierCurveTo(size*.62,-ry*1.12,-size*.43,-ry*1.4,-size*.8,0);c.bezierCurveTo(-size*.43,ry*1.16,size*.55,ry*1.1,size*.84,size*.07);c.quadraticCurveTo(size*.96,size*.015,size*.84,-size*.04);c.closePath();c.fillStyle=grad;c.fill();c.save();c.clip();
+ if(['dots','goby','snake','marble','perch','cat'].includes(sp.kind)){
+  for(let i=0;i<17;i++){
+   const x=(i%7)*.167-.55,y=Math.sin(i*3.79)*.23;
+   ellipse(c,x*size,y*size,(sp.kind==='dots'?.048:.105)*size,size*(.048+.033*Math.sin(i)),'#2838298e',i*.4);
+  }
+ }
+ if(['line','band','silver'].includes(sp.kind)){
+  c.fillStyle=sp.kind==='silver'?'#ecfcff99':'#1e3d49a3';c.fillRect(-size*.79,0,size*(sp.kind==='band'?.56:1.15),size*.051);
+ }
+ if(['scales','carp','deep','redEye'].includes(sp.kind)){
+  c.lineWidth=.009*size;c.strokeStyle='#273e3959';
+  for(let j=-2;j<=2;j++)for(let i=-4;i<3;i++){c.beginPath();c.arc(size*(i*.127+(j%2)*.064),j*.121*size,.08*size,-1.1,1.1);c.stroke();}
+ }
+ if(['bands','bars'].includes(sp.kind)){
+  for(let i=0;i<7;i++)ellipse(c,(i*.155-.54)*size,-ry*.33,.034*size,ry*.78,sp.kind==='bands'?'#443e29ae':'#35578585',-.17);
+ }
+ if(sp.kind==='stripe'){
+  for(let i=0;i<4;i++)ellipse(c,(i*.26-.47)*size,0,.065*size,ry*1.25,'#421d40b8',-.16);
+ }
+ if(sp.kind==='spot'||sp.kind==='star'){
+  for(let j=0;j<3;j++)for(let i=0;i<5;i++)ellipse(c,(i*.2-.47+.08*(j%2))*size,(j-1)*ry*.47,.036*size,.036*size,sp.kind==='star'?'#fff9b3':sp.fin);
+ }
+ if(sp.kind==='neon'){c.fillStyle='#bcfff0';c.fillRect(-size*.64,-size*.08,size*1.32,size*.085);c.fillStyle='#df8777';c.fillRect(-size*.64,size*.08,size*.7,size*.23);}
+ if(sp.kind==='koi'){ellipse(c,-size*.27,-size*.22,size*.3,size*.24,'#dc8061',.3);ellipse(c,size*.47,-size*.13,size*.22,size*.2,'#de916b',-.4);ellipse(c,-size*.52,size*.18,size*.2,size*.14,'#65766b',.2);}
+ if(sp.kind==='arowana'){c.strokeStyle='#e6edf33c';c.lineWidth=.6;for(let j=-1;j<=1;j++)for(let i=-4;i<4;i++){c.beginPath();c.arc(i*size*.16+(j%2)*size*.08,j*size*.14,size*.13,-1,1);c.stroke();}}
+ const shine=c.createLinearGradient(0,-ry,0,0);shine.addColorStop(0,'#ffffff50');shine.addColorStop(1,'#ffffff00');c.fillStyle=shine;c.fillRect(-size,-ry,size*2,ry);c.restore();
+ c.strokeStyle='#233e3d44';c.lineWidth=.8;c.beginPath();c.ellipse(size*.36,size*.015,size*.12,ry*.75,-.25,-1.1,1.1);c.stroke();
+ c.save();c.translate(size*.05,size*.1);c.rotate(wag*.25);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-size*.3,size*.02,-size*.32,size*.27);c.quadraticCurveTo(size*.05,size*.34,0,0);c.fillStyle=sp.fin+'b5';c.fill();c.restore();
+ if(sp.kind==='cat'||sp.kind==='carp'){
+  c.strokeStyle=sp.fin;c.lineWidth=size*.014;
+  for(const len of [.6,.93]){
+   c.beginPath();c.moveTo(.81*size,.044*size);c.quadraticCurveTo(.94*size,size*.22,size*(.95-len*(sp.kind==='cat'?1:.26)),size*len*.41);c.stroke();
+  }
+ }
+ if(['marble','filter'].includes(sp.kind))c.translate(0,.145*size);
+ ellipse(c,size*.59,-size*.075,size*.075,size*.075,sp.kind==='redEye'?'#e85731':'#e9e4c9');ellipse(c,size*.606,-size*.077,size*.045,size*.05,'#10252b');ellipse(c,size*.617,-size*.095,size*.015,size*.015,'#ffffff');c.restore();
+}
+
+</script>
+<script>
+'use strict';
+const canvas=document.getElementById('view'),g=canvas.getContext('2d');
+const back=document.createElement('canvas'),b=back.getContext('2d');
+let W,H,dpr,seed;
+function random(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;}
+function grad(c,y1,y2,colors){
+ const fill=c.createLinearGradient(0,y1,0,y2);
+ colors.forEach((color,i)=>fill.addColorStop(i/(colors.length-1),color));return fill;
+}
+function line(c,points,color,width=1){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+}
+function poly(c,points,color){
+ c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill();
+}
+function halo(c,x,y,r,color){
+ const f=c.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,color);f.addColorStop(1,color.slice(0,7)+'00');
+ c.fillStyle=f;c.fillRect(x-r,y-r,r*2,r*2);
+}
+function resizeScene(){
+ W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2);
+ for(const c of [g,b]){
+  c.canvas.width=Math.round(W*dpr);c.canvas.height=Math.round(H*dpr);
+  c.setTransform(dpr,0,0,dpr,0,0);c.lineCap='round';c.lineJoin='round';
+ }
+ makeScene();
+}
+function pine(c,x,y,h,color){
+ const w=h*(.12+.12*random());
+ c.fillStyle=color;c.fillRect(x-h*.017,y-h,h*.034,h*1.06);
+ for(let i=1;i<=5;i++){
+  const k=i/5,f=y-h*(.95-k*.89);
+  poly(c,[[x-w*k,f],[x,f-h*(.18+.32*k)],[x+w*k,f],[x,f-h*.05]],color);
+ }
+}
+function pads(c,x,y,s){
+ for(let i=0;i<12;i++){
+  const px=x+(random()-.5)*s*6,py=y+(random()-.5)*s*1.55,r=s*(.3+random()*.65);
+  ellipse(c,px+3,py+3,r,r*.29,'#072f34a6');
+  c.save();c.translate(px,py);c.scale(1,.28);c.beginPath();c.moveTo(0,0);c.arc(0,0,r,.35,6.2);c.closePath();
+  c.fillStyle=['#427c5b','#80a966','#5b9871'][i%3];c.fill();c.strokeStyle='#d7df9a8a';c.lineWidth=1;c.stroke();c.restore();
+ }
+ for(let i=-3;i<=3;i++)ellipse(c,x+i*s*.1,y-s*.2,s*.1,s*.29,i%2?'#ffd9ac':'#fff8d6',i*.38);
+ ellipse(c,x,y,s*.18,s*.07,'#efac4e');
+}
+function reed(c,x,y,h,color){
+ const k=(random()-.55)*h*.65;
+ c.fillStyle=color;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+k*.4,y-h*.72,x+k,y-h);c.quadraticCurveTo(x+k*.18,y-h*.65,x-h*.035,y);c.fill();
+ if(random()<.23){
+  line(c,[[x,y],[x+k,y-h]],color,1.4);
+  ellipse(c,x+k,y-h,h*.021,h*.102,'#81502f',Math.atan(k/h));
+ }
+}
+function lakeBackdrop(z){
+ const zone=ZONES[z],h=H*.46,sx=W*.62,sy=h*[.66,.37,.7,.56][state.day],s=Math.min(W,H);
+ const moon=state.day===3;
+ const sky=[zone.sky,['#87c6df','#c7e6eb',zone.sky[1]],['#ddafc3','#ffd096','#e77a55'],['#102140','#35436c','#667499']][state.day];
+ b.fillStyle=grad(b,0,h,sky);b.fillRect(0,0,W,h+2);
+ if(moon)for(let i=0;i<125;i++)ellipse(b,W*(i*.618%1),h*(i*.8127%1),.94,.94,'#fff9cba4');
+ halo(b,sx,sy,s*.39,moon?'#cfddff73':'#ffefa68c');ellipse(b,sx,sy,s*.053,s*.053,moon?'#f6fdff':'#fffde1');
+ for(let i=0;i<34;i++){
+  const x=random()*W,y=random()*h*.79;
+  ellipse(b,x,y,W*(.02+random()*.14),H*(.001+random()*.006),'#fffff52b');
+ }
+ for(let layer=0;layer<4;layer++){
+  const base=h*(.79+layer*.069),color=moon?['#515f85','#434e79','#2a4264','#14294a'][layer]:zone.hills[layer];
+  let ridge=[],noise=0;
+  for(let i=0;i<=400;i++){
+   const k=i/400,x=W*k;
+   noise=noise*.93+(random()-.5)*H*.005;
+   const wave=Math.sin(k*17+layer*3+z)*.044+Math.cos(k*28+layer)*.026;
+   const shore=(Math.pow(Math.abs(k-.59),1.15)*.34+wave)*H;
+   const y=base-shore*(1-layer*.14)+noise+(layer===3?H*.072:0);
+   ridge.push([x,y]);
+   if(layer>=2&&y<h)pine(b,x,y+4,H*(.012+random()**2*.049)*(layer===2?.68:1),color);
+  }
+  poly(b,[[0,h+5],...ridge,[W,h+5]],grad(b,base-H*.09,h,[color,layer===3?color:moon?'#59698c':zone.hills[0]]));
+ }
+ for(let i=0;i<8;i++){
+  const x=W*(.34+i*.024),y=h*(.59-.045*Math.sin(i*.75)+random()*.025),w=s*(.004+random()*.006);
+  line(b,[[x-w,y-2],[x,y+1],[x+w*.9,y-3]],'#315559ae',1.4);
+ }
+ b.fillStyle=grad(b,h,H,moon?['#52698c','#234361','#0c243d','#06142e']:zone.lake);b.fillRect(0,h,W,H-h);
+ // Reflect the shoreline in short displaced strips.
+ b.save();
+ for(let i=0;i<h-4;i+=3){
+  b.globalAlpha=.33*(1-i/h)**2;
+  b.drawImage(back,0,(h-i-3)*dpr,W*dpr,3*dpr,(random()-.5)*(3+i*.22),h+i,W,3.5);
+ }
+ b.restore();
+ for(let i=0;i<650;i++){
+  const k=random()**1.7,y=h+k*H*.5,x=random()*W;
+  ellipse(b,x,y,(3+random()**2*W*.055)*(1-k*.4),.32+k*.55,i%2?'#fcf9c331':'#123d431f');
+ }
+ for(let i=0;i<230;i++){
+  const k=random()**1.6;
+  ellipse(b,sx+(random()+random()-1)*W*(.05+k*.24),h+k*H*.39,1+random()**2*W*.024,.32+random()*.7,'#fff3b8'+(k>.4?'42':'b3'));
+ }
+ for(const side of [0,1]){
+  b.save();if(side){b.translate(W,0);b.scale(-1,1);}
+  if(z===1)for(let i=0;i<44;i++){
+   const x=random()**2*W*.19,y=H*(.49+random()*.07),r=s*(.006+random()*.037);
+   ellipse(b,x,y,r,r*.54,grad(b,y-r*.55,y+r*.5,['#a0b5ae','#485f60','#293b43']));
+  }
+  for(let i=0;i<(z===1?14:95);i++){
+   const x=random()**2*W*.21;
+   reed(b,x,H*.53+random()*H*.025,(1-x/W*4.6)*H*(.045+random()*.12),i%2?'#254e43':'#406348');
+  }
+  if(z===0||z===2&&!side){
+   pads(b,W*.075,H*(side?.58:.73),s*.034);
+   pads(b,W*.16,H*(side?.62:.78),s*.021);
+  }
+  b.restore();
+ }
+ // Low timber jetty at the right edge.
+ for(let i=0;i<6;i++){
+  const y=H*(.805+i*.043),x=W*(.87-i*.033);
+  poly(b,[[x,y],[W,y-H*.024],[W,y+H*.013],[x-W*.031,y+H*.04]],i%2?'#795444':'#865d49');
+  line(b,[[x,y],[W,y-H*.024]],'#e3a46f99',2);
+  for(let j=0;j<22;j++){
+   const a=random(),xx=x+(W-x)*a,yy=y-a*H*.024+random()*H*.024;
+   line(b,[[xx,yy],[xx+random()*W*.045,yy-1.3]],'#3b2c292f');
+  }
+ }
+ for(const [x,y] of [[.91,.81],[.775,.975]]){
+  const r=s*.03;b.fillStyle='#402e29';b.fillRect(x*W-r,y*H-r*2,r*2,r*3.4);
+  ellipse(b,x*W,y*H-r*2,r,r*.36,'#b68659');
+  ellipse(b,x*W,y*H-r*2,r*.7,r*.21,'#8a5b43');
+ }
+ for(let i=0;i<78;i++){
+  const x=random()**2*W*.31;
+  reed(b,x,H*1.05,(1-x/W*2.5)*H*(.17+random()*.23),['#0b3634','#1c5350','#41705b','#153e37'][i%4]);
+ }
+ if(moon){b.fillStyle='#091a4055';b.fillRect(0,h,W,H-h);}
+ b.fillStyle=grad(b,H*.74,H,['#031d2100','#031d2155','#031d21a6']);b.fillRect(0,H*.74,W,H*.26);
+}
+function garden(c,x,y,h,phase){
+ for(let j=-4;j<=4;j++){
+  const len=h*(.8+.23*Math.sin(j*13.81+phase)),bend=j*len*.115;
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+bend*.35,y-len*.5,x+bend+len*.12,y-len*.7,x+bend,y-len);
+  c.bezierCurveTo(x+bend+len*.22,y-len*.64,x+bend*.45+len*.12,y-len*.3,x+len*.04,y);
+  c.fillStyle=['#64c4a6','#308775','#408d73','#1b7165','#53a788'][j+4>=5?j-1:j+4];c.fill();
+ }
+}
+function tankBackdrop(){
+ const night=state.night;
+ b.fillStyle=grad(b,0,H,night?['#262958','#203255','#0c193c','#071126']:['#15535b','#287c80','#105260','#062633']);
+ b.fillRect(0,0,W,H);halo(b,W*.48,0,H*.8,night?'#b889fb55':'#b3fce566');
+ for(let i=0;i<18;i++){
+  const x=random()*W;
+  poly(b,[[x,0],[x+random()*W*.08,0],[x+H*.43,H],[x+H*.22,H]],grad(b,0,H,['#c5fff624','#bdffec00']));
+ }
+ for(let i=0;i<120;i++){
+  const x=random()*W,y=random()*H;
+  ellipse(b,x,y,1.1,1.1,night?'#ffeaba9c':'#d6eff44d');
+ }
+ const s=Math.min(W,H);
+ for(let i=0;i<36;i++)ellipse(b,random()*W,H*.94,s*random()*.32,s*random()*.13,'#082c36cc');
+ if(state.habitats.includes(2)){
+  const twig=(x,y,a,len,r,n)=>{
+   const bend=(random()-.5)*.68,endX=x+len*Math.cos(a+bend),endY=y+len*Math.sin(a+bend);
+   const midX=x+len*.48*Math.cos(a),midY=y+len*.48*Math.sin(a);
+   b.beginPath();b.moveTo(x-r,y+r*.38);b.quadraticCurveTo(midX-r,midY,endX-r*.42,endY);
+   b.lineTo(endX+r*.42,endY);b.quadraticCurveTo(midX+r,midY,x+r,y-r*.6);
+   b.fillStyle=grad(b,endY,y,['#76584a','#3b3031']);b.fill();
+   line(b,[[x+r*.44,y],[midX+r*.5,midY],[endX,endY]],'#ce966639',r*.16);
+   if(n>0){
+    twig(endX,endY,a-.32,len*.76,r*.53,n-1);
+    twig(endX,endY,a+.63,len*.66,r*.44,n-1);
+   }
+  };
+  twig(W*.88,H*.99,-2.18,s*.245,s*.079,4);
+ }
+ if(state.habitats.includes(1)){
+  for(let i=0;i<22;i++){
+   const x=W*.07+random()*W*.28,y=H*.88+random()*H*.055,r=s*(.03+random()*.095);
+   ellipse(b,x,y,r,r*.65,grad(b,y-r*.7,y+r*.4,['#849f94','#365c5b','#143a40']),random()-.5);
+  }
+ }
+ if(state.habitats.includes(0)){
+  for(let i=0;i<20;i++){
+   const x=(i%2?random()*.18:1-random()*.11)*W;
+   b.globalAlpha=.46+random()*.45;garden(b,x,H*1.02,s*(.12+random()*.37),i);
+   if(i%4===0)for(let j=0;j<4;j++)reed(b,x,H,s*(.15+random()*.33),'#489c82');
+  }
+  b.globalAlpha=1;
+ }
+ for(let i=0;i<360;i++){
+  const x=random()*W,y=H*(.932+random()*.07),r=s*(.002+.012*random());
+  ellipse(b,x,y,r,r*.56,['#839181','#567c72','#199080','#1e5a5f'][i%4]);
+ }
+ b.fillStyle=grad(b,0,H*.42,['#001d2d70','#001d2d00']);b.fillRect(0,0,W,H*.42);
+ b.fillStyle=grad(b,H*.72,H,['#011e2e00','#031621aa']);b.fillRect(0,H*.72,W,H*.28);
+}
+// The observation card and its saved photo share the same underwater view.
+function fieldPortrait(el,f){
+ el.width=560;el.height=280;
+ const c=el.getContext('2d'),night=f.day===3;
+ c.fillStyle=grad(c,0,280,night?['#49748a','#173e55','#0c2334']:['#80bbaa','#236465','#0b353b']);
+ c.fillRect(0,0,560,280);
+ halo(c,195,-5,286,night?'#adddff45':'#fff2c67a');
+ for(const x of [90,150,174,260,485]){
+  poly(c,[[x,0],[x+8+x%41,0],[x+176,280],[x+90,280]],grad(c,0,245,['#fff7c91c','#ffffff00']));
+ }
+ for(let i=0;i<85;i++)ellipse(c,i*129%560,i*i*13%271,1+i%3*.45,1+i%3*.45,'#faffeb40');
+ for(let i=0;i<34;i++){
+  const x=i*97%600-20,y=234+i*1.5+Math.cos(i*3)*8;
+  ellipse(c,x,y,22+i%6*6,12+i%7,grad(c,y-17,y+6,[night?'#547382':'#708d78','#113a40','#0c2c32']),Math.sin(i)*.19);
+ }
+ drawFish(c,{sp:f.sp,dir:f.cm%2>1?1:-1,phase:0,angle:-.055},280,132,97,0,true);
+}
+function makeScene(){
+ seed=327+state.zone*71;
+ if(mode==='lake')lakeBackdrop(state.zone);else tankBackdrop();
+ // Fine grain stays fixed between animation frames.
+ for(let i=0;i<W*H*.046;i++){
+  b.fillStyle=i%2?'#ffffff0a':'#0018160b';b.fillRect(random()*W,random()*H,1,1);
+ }
+}
+function ripple(x,y,r,k,alpha){
+ g.beginPath();g.ellipse(x,y,r*k,r*.33*k,0,0,TAU);g.strokeStyle='rgba(255,245,197,'+alpha+')';g.lineWidth=1.4;g.stroke();
+}
+function rod(tx,ty,bend){
+ const p=u=>[W*.986+(tx-W*.986)*u+Math.sin(Math.PI*u)*bend,H*1.04+(ty-H*1.04)*u-Math.sin(Math.PI*u)*bend*.56];
+ for(const outer of [true,false])for(let j=0;j<60;j++){
+  const u=j/60,r=(W<700?9:14)*(1-u)+1.5;
+  const fill=j<10?'#9d6337':j%12<2?'#382f29':'#deb477';
+  line(g,[p(u),p(u+1/60)],outer?'#402c23':fill,outer?r+1.6:r*.66);
+ }
+ for(const u of [.35,.6,.8,1]){
+  const [x,y]=p(u);
+  g.beginPath();g.arc(x-3,y+2,3.5-u,0,TAU);g.strokeStyle='#362f28';g.lineWidth=1.4;g.stroke();
+ }
+}
+function spot(i,t){
+ const phone=W<H*.84;
+ return {x:W*((phone?[.2,.5,.79]:[.26,.5,.747])[i]+(phone?.046:.072)*Math.sin(t*.78+3*i)),y:H*((phone?[.565,.68,.56]:[.595,.69,.574])[i]+.023*Math.sin(t*1.23+2*i))};
+}
+function shadowFish(x,y,r,dir,tilt,wag){
+ g.save();g.translate(x,y);g.rotate(tilt);g.scale(dir,1);
+ ellipse(g,0,0,r,r*.29,'#0c383ee0');
+ poly(g,[[-r*.7,0],[-r*1.45,r*(wag-.32)],[-r*1.4,r*(wag+.32)]],'#0b3c42d9');
+ ellipse(g,r*.15,-r*.1,r*.49,r*.04,'#9fd2b966');g.restore();
+}
+function swimmingWake(x,y,r,dir,clock,fast){
+ for(let j=0;j<6;j++){
+  const k=(clock*(fast?3.8:1.8)+j/6)%1;
+  const spray=Math.sin(j*8.42)*k;
+  ellipse(g,x-dir*r*(.85+1.8*k),y+r*(fast?.72:.35)*spray,3.2*(1-k),1.6*(1-k),'#fffde4bb');
+ }
+}
+function renderLake(t){
+ const s=Math.min(W,H);
+ if(state.zone===2)for(let i=0;i<60;i++){
+  const x=(i*.362+t*.081)%1*W,y=H*(.49+.23*(i*.863%1));
+  line(g,[[x,y],[x+s*.066,y-1]],'#ffefc533',1);
+ }
+ for(let j=0;j<46;j++){
+  const x=W*(.61+Math.sin(j*539+t*.4)*(.04+.12*(j%8)/8)),y=H*(.46+(j*.173%1)*.28);
+  ellipse(g,x,y,3+Math.sin(j*37+t*2)*3,.85,'#ffefb9ae');
+ }
+ for(let i=0;i<3;i++){
+  const a=spot(i,t),r=clamp(s*.044,14,46)*(i===1?1.24:1);
+  if(cast?.i===i||escapeWake?.i===i)continue;
+  g.save();if(cast)g.globalAlpha=.42;
+  shadowFish(a.x,a.y,r,Math.cos(t*.78+i*3)>0?1:-1,.15*Math.sin(i+t),Math.sin(5*t+i)*.24);
+  g.restore();
+  if(!cast){
+   const k=(t*.52+i*.33)%1;
+   ripple(a.x,a.y,r*2.3,.63+k*.5,.67*(1-k));ripple(a.x,a.y,r*2.15,.67,.55);
+   const chosen=state.spot===i,y=a.y-r*.7-17,name=BANKS[state.zone][i];
+   g.save();g.font=(W<600?'12':'14')+'px "Microsoft YaHei", sans-serif';
+   const w=g.measureText(name).width+22;
+   g.beginPath();g.roundRect(a.x-w/2,y-13,w,26,13);g.fillStyle=chosen?'#ffdf9d':'#102e36be';g.fill();
+   g.fillStyle=chosen?'#1d443a':'#fffbe9';g.textAlign='center';g.textBaseline='middle';g.fillText(name,a.x,y+1);g.restore();
+  }
+ }
+ const tipX=W*.83,tipY=H*.4;
+ if(!cast){
+  if(escapeWake){
+   const {age,dir,x,y}=escapeWake,r=s*.057;
+   const fx=W*(x+dir*(1-Math.exp(-age*3))*.37),fy=H*(y-age*.11);
+   g.save();g.globalAlpha=Math.max(0,1-age*1.08);
+   shadowFish(fx,fy,r,dir,-dir*.21,Math.sin(age*33)*.48);
+   swimmingWake(fx,fy,r,dir,age,true);ripple(x*W,y*H,r*2.8,age+.2,.85);g.restore();
+  }
+  const x=W*(W<H?.95:.85),y=H*.50;
+  line(g,[[x,y],[x-4,y+H*.078]],'#fffaddb3',1);
+  ellipse(g,x-4,y+H*.078,3.5,6,'#f17b42');
+  rod(x,y,s*.014);
+  return;
+ }
+ const x=cast.x*W,y=cast.y*H+(cast.phase==='bite'?Math.sin(t*27)*4:Math.sin(t*3)*2),pull=cast.tension;
+ if(cast.phase==='reel'){
+  const fast=cast.run>0||cast.loose>0,dir=Math.sign(cast.vx)||cast.heading;
+  const r=clamp(s*(.039+cast.strength*.029),16,54);
+  const tilt=dir*clamp(Math.atan2(cast.vy*H,Math.abs(cast.vx)*W+8),-.58,.58);
+  const fx=x-dir*r*.74,fy=y+6-dir*Math.sin(tilt)*r*.74;
+  shadowFish(fx,fy,r,dir,tilt,Math.sin(t*(fast?26:12))*(fast?.54:.28));
+  swimmingWake(fx,fy,r,dir,t,fast);
+  if(fast)ripple(fx,fy,r*2.1,.3+(t*3)%1,.64);
+ }
+ const tx=tipX-W*.08*pull,ty=tipY+H*.09*pull;
+ g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo((tx+x)*.5,(ty+y)*.5+H*.12*(1-pull),x,y);g.strokeStyle=pull>.82?'#ff8364':'#fff7deed';g.lineWidth=1.3;g.stroke();
+ rod(tx,ty,s*(.015+pull*.051));
+ const bite=cast.phase==='bite';
+ for(let j=0;j<3;j++){
+  const k=(t*(bite?1.4:.45)+j/3)%1;ripple(x,y,s*.14,k,1-k);
+ }
+ if(bite){halo(g,x,y,75,'#ffd788a3');g.fillStyle='#fff7d9';g.font='bold 33px Georgia';g.fillText('!',x-6,y-31);}
+ ellipse(g,x,y-8,7,12,'#fff1c3');ellipse(g,x,y-15,7,8,'#f35d35');
+}
+
+</script>
+<script>
+'use strict';
+function originZone(f){return f.zone??SPECIES[f.sp].zone;}
+function originText(f){
+ const z=originZone(f);
+ return [ZONES[z].name,BANKS[z][f.spot],TIMES[f.day],BAITS[f.bait]].filter(Boolean).join(' · ');
+}
+function options(items,current){
+ return items.map((label,i)=>'<option value="'+i+'" '+(i===current?'selected':'')+'>'+label+'</option>').join('');
+}
+function showForecast(initial=state){
+ const z=state.zone;
+ modal('<div class="overline">'+ZONES[z].name+'</div><h2>鱼情预报</h2>'+
+ '<div class="settings">'+[['spot','落点',BANKS[z]],['day','时段',TIMES],['bait','鱼饵',BAITS]].map(([key,label,items])=>
+ '<label>'+label+'<select id="choose-'+key+'">'+options(items,initial[key])+'</select></label>').join('')+'</div>'+
+ '<p class="explain">每次抛竿遇见各鱼种的概率。标有「仅观察」的鱼会从浮漂旁游过。</p>'+
+ '<div id="odds"></div><div class="row forecast-footer"><button class="minor" id="applyGear">应用设置</button>'+
+ '<button class="primary" id="castNow">在这里抛竿</button></div>');
+ function read(){return {day:+$('choose-day').value,bait:+$('choose-bait').value,spot:+$('choose-spot').value};}
+ function refresh(){
+  const {day,bait,spot}=read();
+  const pool=chances(z,spot,day,bait);
+  $('odds').innerHTML=pool.map(({id,prob})=>{
+   const s=SPECIES[id],record=state.records[id];
+   return '<div class="odds-item"><div class="between"><b>'+s.name+observeBadge(s)+'</b><small>'+
+    (record?.zones?.includes(z)?'本地已收录':record?'已遇见':'未遇见')+'</small><strong>'+percent(prob)+'</strong></div>'+
+    '<div class="chance"><i style="width:'+100*prob+'%"></i></div><small>'+s.note+'</small></div>';
+  }).join('');
+  $('odds').scrollTop=0;
+ }
+ $('choose-day').onchange=$('choose-bait').onchange=$('choose-spot').onchange=refresh;
+ refresh();
+ function commit(){
+  Object.assign(state,read());save();closePanel();navigate('lake');
+ }
+ $('applyGear').onclick=commit;
+ $('castNow').onclick=()=>{commit();autoCast();};
+}
+function observeBadge(s){return s.observe?'<span class="wild-tag">仅观察</span>':'';}
+function showJournal(z,illustrated=false){
+ const old=SPECIES.slice(0,START).map((s,i)=>i).filter(i=>state.records[i]);
+ const pages=[...ZONES.map(s=>s.name),'全部',...(old.length?['初版纪念']:[])];
+ const ids=z===3?WILD:z===4?old:localSpecies(z);
+ const legacy=z===4,global=z===3;
+ const sub=legacy?'原版鱼种保存在此，已有解锁进度保留。':global?'同一种鱼跨水域只计一次。':(openZone(z)?'本地已收录 '+count(z)+' / '+ids.length+' 种':'在'+ZONES[z-1].name+'收录两种鱼后解锁')+' · 点击鱼种查看推荐条件';
+ modal('<div class="overline">FIELD NOTES</div><h2>鱼类手记</h2><p>遇见 '+WILD.filter(i=>state.records[i]).length+' 种　·　拍照收录 '+photos()+' / '+WILD.length+' 种</p>'+
+ '<div class="row book-nav">'+pages.map((name,i)=>'<button data-page="'+i+'" aria-current="'+(i===z)+'">'+name+'</button>').join('')+'</div>'+
+ '<p class="explain">'+sub+'</p><button id="artMode" class="minor">'+(illustrated?'返回收录进度':'查看原色图鉴')+'</button><div class="grid">'+ids.map(i=>{
+  const s=SPECIES[i],r=state.records[i];
+  const found=global||legacy?r?.photo:r?.zones?.includes(z);
+  return '<button class="entry" data-species="'+i+'">'+(r?.photo&&!illustrated?'<img id="img'+i+'" alt="手记留影">':'<canvas id="sample'+i+'"></canvas>')+
+   '<b>'+s.name+observeBadge(s)+'</b><small>'+(found?'已收录':r?'待收录':'未遇见')+(r?' · 最大 '+r.best.toFixed(1)+' cm':'')+'</small></button>';
+ }).join('')+'</div>',true);
+ for(const id of ids){
+  const r=state.records[id];
+  if(r?.photo&&!illustrated)$('img'+id).src=r.photo;else preview($('sample'+id),id,!r&&!illustrated);
+ }
+ $('artMode').onclick=()=>showJournal(z,!illustrated);
+ for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>showJournal(+b.dataset.page,illustrated);
+ for(const b of document.querySelectorAll('[data-species]'))b.onclick=()=>showDetails(+b.dataset.species,z,illustrated);
+}
+function showDetails(id,page,illustrated=false){
+ const s=SPECIES[id],r=state.records[id],legacy=id<START;
+ const detail=fieldFish.models.get(s.name)?.detail;
+ const photo=r?.photo&&!illustrated;
+ const tips=legacy||s.observe?[]:ZONES.map((_,z)=>({z,best:whereToFind(id,z)})).filter(p=>p.best);
+ modal('<div class="overline">'+(legacy?'初版纪念':s.observe?'野外观察':'鱼种档案')+'</div><h2>'+s.name+'</h2>'+
+  (photo?'<img id="memory" alt="留影">':'<canvas id="specimen"></canvas>')+
+  '<p>'+(detail?detail+'<br>':'')+s.note+(r?'<br>'+(s.observe?'遇见 '+r.total+' 次':'钓获 '+r.total+' 尾')+' · 最大 '+r.best.toFixed(1)+' cm':'')+
+  (photo?'<br>留影 · '+escapeText(r.name)+(r.location?'<br>'+r.location:''):'')+'</p>'+
+  (s.observe?'<b>仅观察 · 在水中留影</b><p class="explain">'+s.observe+'在'+ZONES.filter((_,z)=>localSpecies(z).includes(id)).map(z=>z.name).join('、')+'遇见它时，拍照就能收录，让它留在原水域。</p>':
+   legacy?'':'<b>各水域推荐条件</b><p class="explain">按游戏出现概率推荐，可直接套用</p>')+
+  tips.map(({z,best})=>'<button class="recommend" data-tip="'+z+'" '+(openZone(z)?'':'disabled')+'><span><b>'+ZONES[z].name+'</b><small>'+
+  BANKS[z][best.spot]+' · '+TIMES[best.day]+' · '+BAITS[best.bait]+'</small></span><b>'+(openZone(z)?percent(best.prob)+' ›':'未解锁')+'</b></button>').join('')+
+  '<button id="bookBack" class="plain">返回手记</button>');
+ if(photo)$('memory').src=r.photo;else preview($('specimen'),id);
+ $('bookBack').onclick=()=>showJournal(page,illustrated);
+ for(const b of document.querySelectorAll('[data-tip]'))b.onclick=()=>{
+  const {z,best}=tips.find(p=>p.z===+b.dataset.tip);
+  Object.assign(state,{zone:z,spot:best.spot,day:best.day,bait:best.bait});
+  save();closePanel();navigate('lake');notify('已为'+s.name+'选好条件，点「抛竿」试试。');
+ };
+}
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const KEY='stillwater.journal.clean.single.v1';
+const tankSizes=[{limit:12,need:0},{limit:18,need:0},{limit:24,need:6},{limit:36,need:12},{limit:48,need:24}];
+const blank=()=>({zone:0,records:{},fish:[],habitats:[],pending:null,night:false,selected:0,serial:0,day:0,bait:0,spot:0,capacity:tankSizes[0].limit});
+let state=blank(),mode='lake',cast=null,held=false,t=0,last=0,meal=null,zen=false;
+let storageOK=true;
+try{
+ const old=JSON.parse(localStorage.getItem(KEY));
+ if(old&&Array.isArray(old.fish)&&old.records&&Array.isArray(old.habitats)&&ZONES[old.zone])state={...blank(),...old};
+}catch{storageOK=false;}
+// Older saves have no capacity field. Never discard fish when restoring a tank.
+if(!tankSizes.some(s=>s.limit===state.capacity)||state.capacity<state.fish.length){
+ state.capacity=tankSizes.find(s=>s.limit>=state.fish.length)?.limit??state.fish.length;
+}
+const selected=()=>state.fish.find(f=>f.id===state.selected);
+const photos=()=>WILD.filter(i=>state.records[i]?.photo).length;
+const count=z=>localSpecies(z).filter(i=>state.records[i]?.zones?.includes(z)).length;
+const legacyCount=z=>[0,1,2].filter(i=>state.records[z*3+i]?.photo).length;
+const progress=z=>count(z)+legacyCount(z);
+const openZone=z=>!z||progress(z-1)>=2;
+const collected=()=>Object.values(state.records).filter(r=>r.photo).length;
+const hasLamp=()=>collected()>=9;
+function expansion(){
+ const n=collected();
+ const available=tankSizes.filter(s=>s.need<=n&&s.limit>state.capacity).at(-1);
+ const next=tankSizes.find(s=>s.limit>state.capacity&&s.need>n);
+ return {n,available,next};
+}
+function upgradeTank(){
+ const {available}=expansion();
+ if(!available)return false;
+ state.capacity=available.limit;
+ return true;
+}
+$('expand').onclick=()=>{
+ const {n,available,next}=expansion();
+ const rows=tankSizes.slice(1).map(s=>{
+  const status=s.limit<=state.capacity?'已扩容':n>=s.need?'可扩容':'差 '+(s.need-n)+' 种';
+  return '<li class="'+(s.limit<=state.capacity?'done':n>=s.need?'ready':'')+'"><b>'+s.limit+' 尾</b><span>'+(s.need?'拍照收录 '+s.need+' 种':'首次免费')+'</span><strong>'+status+'</strong></li>';
+ }).join('');
+ modal('<div class="overline">AQUARIUM</div><h2>鱼缸扩容</h2>'+
+  '<div class="tank-gauge"><div class="between"><b>已入住 '+state.fish.length+' / '+state.capacity+' 尾</b><span>剩余 '+(state.capacity-state.fish.length)+' 个空位</span></div>'+
+  '<div><i style="width:'+state.fish.length/state.capacity*100+'%"></i></div></div>'+
+  '<ul class="sizes">'+rows+'</ul><p>已拍照收录 '+n+' 种鱼，含初版纪念鱼。<br>放流后仍保留扩容进度。</p>'+
+  (available?'<button id="upgrade" class="primary">免费扩至 '+available.limit+' 尾</button>':
+   '<button id="upgrade" class="minor">'+(next?'再收录 '+(next.need-n)+' 种 · 查看手记':'已达最大容量 · 返回鱼缸')+'</button>'));
+ $('upgrade').onclick=()=>{
+  closePanel();
+  if(upgradeTank()){save();tankUI();notify('鱼缸已扩容，可容纳 '+state.capacity+' 尾鱼。');}
+  else if(next)showJournal(state.zone);
+ };
+};
+const label=f=>f.nickname||SPECIES[f.sp].name;
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function save(){
+ if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch{storageOK=false;}
+ $('saveState').textContent=storageOK?'本机自动保存':'进度仅本次有效';
+ $('saveState').classList.toggle('error',!storageOK);
+}
+function notify(text){
+ $('notice').textContent=text;$('notice').hidden=false;
+ clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('notice').hidden=true,2600);
+}
+function modal(html,album=false){
+ $('panel').classList.toggle('album',album);$('content').innerHTML=html;
+ $('close').hidden=!!state.pending;
+ if(!$('panel').open)$('panel').showModal();
+ $('panel').scrollTop=0;held=false;
+}
+function closePanel(){if(!state.pending)$('panel').close();}
+$('panel').oncancel=e=>{if(state.pending)e.preventDefault();};
+$('close').onclick=closePanel;
+$('panel').onclick=e=>{if(e.target===$('panel'))closePanel();};
+function navigate(where){
+ mode=where;cast=null;held=false;meal=null;zen=false;
+ $('world').className=mode==='home'?'tank':'';
+ $('world').classList.toggle('moon',mode==='lake'&&state.day===3);
+ $('watch').textContent='静观';$('fishing').hidden=mode!=='lake';$('aquarium').hidden=mode!=='home';
+ $('view').setAttribute('aria-label',mode==='lake'?'湖面有三处鱼影，点击一处下竿':'点击选择鱼，靠近食物时它会主动进食');
+ for(const name of ['home','lake'])$(name).setAttribute('aria-current',name===mode);
+ $('notice').hidden=true;
+ if(mode==='lake')lakeUI();else tankUI();
+ makeScene();
+}
+$('home').onclick=()=>navigate('home');$('lake').onclick=()=>navigate('lake');
+function lakeUI(){
+ const z=state.zone,n=count(z);
+ $('zoneNo').textContent='钓点  0'+(z+1)+'   /   03';
+ $('zoneName').textContent=ZONES[z].name;
+ const goal=z<2&&!openZone(z+1)?'再收录 '+(2-progress(z))+' 种，解锁'+ZONES[z+1].name:
+  z<2&&!count(z+1)?'可前往'+ZONES[z+1].name:photos()===WILD.length?'已完成全图鉴':'全图鉴 '+photos()+' / '+WILD.length;
+ $('mission').innerHTML='本地收录　<b>'+n+' / '+localSpecies(z).length+'</b><small>'+goal+'</small>';
+ $('gear').hidden=!!cast;
+ $('period').textContent=TIMES[state.day]+'⌄';$('bait').textContent=BAITS[state.bait]+'⌄';
+ $('meter').hidden=cast?.phase!=='reel';
+ $('action').classList.toggle('bite',cast?.phase==='bite');
+ let action='抛 竿',tip='点鱼影直接下竿，或抛竿至「'+BANKS[z][state.spot]+'」';
+ if(cast){
+  if(cast.phase==='wait'){action='收回鱼竿';tip=BANKS[z][cast.i]+' · 看到「！」再提竿';}
+  if(cast.phase==='bite'){action='提竿！';tip='鱼咬钩了，按住提竿收线';}
+  if(cast.phase==='reel'){action='按住收线';tip='黄区松手，回绿再按。线松太久鱼会跑';}
+ }
+ $('action').textContent=action;$('tip').textContent=tip;
+}
+$('change').onclick=()=>{
+ modal('<div class="overline">FISHING SPOTS</div><h2>选择钓点</h2><p>拍照收录两种本地鱼，就能去下一片水域。</p>'+
+ ZONES.map((z,i)=>'<button class="spot" data-zone="'+i+'" '+(openZone(i)?'':'disabled')+'><b>'+z.name+'</b><small>'+
+ (openZone(i)?(state.zone===i?'当前 · ':'')+'收录 '+count(i)+' / '+localSpecies(i).length:ZONES[i-1].name+'还差 '+(2-progress(i-1))+' 种')+'</small></button>').join(''));
+ for(const b of document.querySelectorAll('[data-zone]'))b.onclick=()=>{state.zone=+b.dataset.zone;save();closePanel();navigate('lake');};
+};
+function startCast(i){
+ if(cast||mode!=='lake')return;
+ clearTimeout(notify.timer);
+ $('notice').hidden=true;
+ const a=spot(i,t);
+ state.spot=i;
+ const sp=sampleFish(chances(state.zone,i,state.day,state.bait));
+ cast={i,sp,x:a.x/W,y:a.y/H,phase:'wait',time:1.1+Math.random()*1.25,tension:0,peak:0,progress:0};
+ escapeWake=null;
+ lakeUI();
+}
+function autoCast(){
+ startCast(state.spot);
+}
+let escapeWake=null;
+function cancelCast(text){
+ if(cast.phase!=='wait'){
+  escapeWake={x:cast.x,y:cast.y,i:cast.i,dir:cast.x>.5?-1:1,age:0};
+ }
+ cast=null;held=false;lakeUI();notify(text);
+}
+function actionDown(){
+ if(!cast){autoCast();return;}
+ if(cast.phase==='wait'){cancelCast('收竿了，换个位置试试。');return;}
+ if(cast.phase==='bite'){
+  const s=SPECIES[cast.sp];
+  Object.assign(cast,{phase:'reel',tension:.16,loose:0,elapsed:0,run:0,
+   heading:cast.x>.5?-1:1,vx:0,vy:0,runIn:.65+Math.random()*.48,
+   strength:clamp(s.max/95*.65+s.speed*.24,.25,1)});
+  lakeUI();fightUI(cast);
+ }
+ held=true;
+}
+const button=$('action');
+button.onpointerdown=e=>{
+ if(e.button!==0)return;
+ button.setPointerCapture(e.pointerId);actionDown();
+};
+button.onpointerup=button.onlostpointercapture=button.onpointercancel=()=>held=false;
+button.oncontextmenu=e=>e.preventDefault();
+button.onclick=e=>{if(e.detail===0&&!cast)autoCast();};
+document.addEventListener('keydown',e=>{
+ if($('panel').open)return;
+ if(e.key==='Escape'&&zen)$('watch').click();
+ if(mode==='lake'&&(e.code==='Space'||e.key==='Enter'&&e.target===button)&&(e.target===document.body||e.target===button)){
+  e.preventDefault();if(!e.repeat)actionDown();
+ }
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space'||e.key==='Enter')held=false;});
+window.addEventListener('blur',()=>held=false);
+document.addEventListener('visibilitychange',()=>{held=false;last=0;});
+const SLACK_LIMIT=1.65;
+function fightUI(f){
+ const slack=f.loose>0;
+ $('progress').textContent=Math.floor(f.progress*100)+'%';
+ $('tension').style.left=f.tension*100+'%';
+ $('meter').classList.toggle('slack',slack);
+ $('meter').style.setProperty('--escape',100*f.loose/SLACK_LIMIT+'%');
+ $('fight').textContent=slack?'快收线！':f.run>0?'鱼在冲刺':f.runIn<.32?'即将冲刺':f.tension>=.65?'卸力':'遛鱼中';
+ $('action').textContent=slack?'赶快收线':f.tension>=.65?'松手卸力':held?'收线中…':'按住收线';
+}
+function fightFish(f,dt){
+ f.elapsed+=dt;
+ f.runIn-=dt;
+ if(f.runIn<=0){
+  f.run=.42+f.strength*.32;
+  f.runIn=f.run+1.05+Math.random()*.68;
+  f.heading=f.x<.3?1:f.x>.7?-1:-f.heading;
+ }
+ f.run=Math.max(0,f.run-dt);
+ const sprint=f.run>0;
+ const pull=sprint?.26+.25*f.strength:0;
+ f.tension=clamp(f.tension+dt*(held?.52+state.zone*.055+pull:-.89+pull*.48),0,1);
+ f.peak=Math.max(f.peak,f.tension);
+ // A short release sheds tension. A slack line lets the fish take back ground.
+ f.loose=!held&&f.tension<.055?f.loose+dt:0;
+ if(held)f.progress+=dt*(.44-.034*state.zone)*(sprint?.65:1);
+ else if(f.loose>.18)f.progress=Math.max(0,f.progress-dt*(.19+pull*.34));
+ if(f.x<.11)f.heading=1;
+ if(f.x>.88)f.heading=-1;
+ const speed=(sprint?.31:.095)*(1+f.strength*.4)*(W<H?1.45:1);
+ const targetY=.52+f.progress*.16+(sprint?-.035:.024*Math.sin(f.elapsed*5));
+ const ease=1-Math.exp(-dt*9);
+ f.vx+=(f.heading*speed+(held?(.52-f.x)*f.progress*.75:0)-f.vx)*ease;
+ f.vy+=((targetY-f.y)*3-f.vy)*ease;
+ f.x=clamp(f.x+f.vx*dt,.065,.93);
+ f.y=clamp(f.y+f.vy*dt,.47,.72);
+ if(f.tension>=1)return cancelCast('鱼线绷断了。指针到黄色时松手卸力。');
+ if(f.loose>=SLACK_LIMIT)return cancelCast('鱼挣脱了！下次指针回到绿色就继续收线。');
+ if(f.progress>=1)return land();
+ fightUI(f);
+}
+function fishingStep(dt){
+ if(escapeWake&&(escapeWake.age+=dt)>.95)escapeWake=null;
+ if(!cast)return;
+ if(cast.phase==='reel'){
+  fightFish(cast,dt);
+ }else{
+  cast.time-=dt;
+  if(cast.time<=0){
+   if(cast.phase==='bite'){cancelCast('鱼游走了，再抛一竿吧。');return;}
+   if(SPECIES[cast.sp].observe)return land();
+   cast.phase='bite';cast.time=3.4-state.zone*.5;lakeUI();
+  }
+ }
+}
+function land(){
+ const sp=cast.sp,s=SPECIES[sp],steady=!s.observe&&cast.peak<.83;
+ const roll=steady?.5+Math.random()*.5:Math.random();
+ const cm=Math.round((s.min+roll*(s.max-s.min))*10)/10;
+ const record=state.records[sp]??={best:0,total:0};
+ state.pending={sp,cm,first:!record.total,steady,zone:state.zone,day:state.day,bait:state.bait,spot:cast.i};
+ if(s.observe)delete state.pending.bait;
+ record.total++;record.best=Math.max(record.best,cm);
+ cast=null;held=false;save();lakeUI();showCatch();
+}
+function preview(el,sp,hidden=false){
+ el.width=540;el.height=270;
+ const c=el.getContext('2d');
+ drawFish(c,{sp,dir:1,phase:.6},sp>=START?270:289,135,107,4,true);
+ if(hidden){
+  c.globalCompositeOperation='source-in';
+  c.fillStyle='#173b3b49';c.fillRect(0,0,el.width,el.height);
+ }
+}
+function showObservation(f,s){
+ const previous=!!state.records[f.sp].photo;
+ modal('<div class="overline">野外偶遇 · 仅观察</div><h2>'+s.name+'</h2>'+
+  '<canvas id="fieldShot" aria-label="'+s.name+'水下留影"></canvas>'+
+  '<b>约 '+f.cm.toFixed(1)+' cm</b><div class="catch-place">'+originText(f)+'</div>'+
+  '<p>'+s.observe+'<br>让它留在这片水域，'+(previous?'重拍会更新手记里的照片。':'拍一张照片就能收录。')+'</p>'+
+  '<div class="row"><button class="minor" id="letGo">让它游走</button><button class="primary" id="capture"><svg><use href="#camera"/></svg>'+(previous?'更新留影':'拍照收录')+'</button></div>');
+ fieldPortrait($('fieldShot'),f);
+ function finish(capture){
+  const a=spot(f.spot,t);
+  escapeWake={x:a.x/W,y:a.y/H,i:f.spot,dir:a.x>W/2?-1:1,age:0};
+  state.pending=null;
+  if(capture)recordPhoto(f,$('fieldShot'));
+  else{save();closePanel();notify(s.name+'游回了深水。');}
+ }
+ $('letGo').onclick=()=>finish(false);
+ $('capture').onclick=()=>finish(true);
+}
+function showCatch(){
+ const {sp,cm,first}=state.pending,s=SPECIES[sp],full=state.fish.length>=state.capacity;
+ if(s.observe)return showObservation(state.pending,s);
+ const {n,available,next}=expansion();
+ const hint=available?'可免费扩至 '+available.limit+' 尾，保留所有住客。':next?'再收录 '+(next.need-n)+' 种可扩至 '+next.limit+' 尾。':'已达最大容量，可选择一条旧鱼放流。';
+ modal('<div class="overline">'+(first?'第一次钓到':'本次渔获')+(state.pending.steady?' · 稳稳收线':'')+'</div><canvas id="specimen"></canvas><h2>'+s.name+'</h2>'+
+ '<b>'+cm.toFixed(1)+' cm</b><div class="catch-place">'+originText(state.pending)+'</div><p>'+s.note+'<br>'+(full?'鱼缸已满。'+hint:'带回鱼缸照料，再拍照收录。')+'</p>'+
+ '<input id="nickname" maxlength="10" placeholder="给它起个名字（可选）" aria-label="昵称">'+
+ (full&&available?'<button class="primary" id="expandKeep">免费扩容并带回</button>':'')+
+ '<div class="row"><button class="minor" id="returnFish">放回湖里</button><button class="'+(full&&available?'minor':'primary')+'" id="keep">'+(full?'选择替换':'带回鱼缸')+'</button></div>');
+ preview($('specimen'),sp);
+ if($('expandKeep'))$('expandKeep').onclick=()=>{
+  if(!upgradeTank())return;
+  keepFish($('nickname').value.trim());
+  notify('鱼缸已扩至 '+state.capacity+' 尾，新鱼已入住。');
+ };
+ $('returnFish').onclick=()=>{state.pending=null;save();closePanel();notify('放流成功，钓获尺寸已记在手记里。');};
+ $('keep').onclick=()=>{
+  const nickname=$('nickname').value.trim();
+  if(!full){keepFish(nickname);return;}
+  modal('<h2>选择放流的鱼</h2><p>已经拍过的照片会保留。</p>'+state.fish.map(f=>'<button class="spot" data-replace="'+f.id+'">'+escapeText(label(f))+' · '+f.cm+' cm</button>').join('')+'<button class="plain" id="back">取消</button>');
+  $('back').onclick=showCatch;
+  for(const b of document.querySelectorAll('[data-replace]'))b.onclick=()=>releaseDialog(+b.dataset.replace,nickname);
+ };
+}
+function keepFish(nickname){
+ if(SPECIES[state.pending.sp].observe||state.fish.length>=state.capacity){showCatch();return;}
+ const {sp,cm,zone,day,bait,spot}=state.pending;
+ state.selected=++state.serial;
+ state.fish.push({sp,cm,zone,day,bait,spot,nickname,id:state.selected,fed:false,photo:false});
+ state.pending=null;save();closePanel();navigate('home');
+}
+function releaseDialog(id,replacement){
+ const fish=state.fish.find(f=>f.id===id);
+ modal('<h2>放回湖里？</h2><p>将「'+escapeText(label(fish))+'」放回'+ZONES[originZone(fish)].name+'。<br>这条鱼将离开鱼缸，已有照片会保留。</p><div class="row"><button class="minor" id="back">取消</button><button class="danger" id="release">确认放流</button></div>');
+ $('back').onclick=state.pending?showCatch:closePanel;
+ $('release').onclick=()=>{
+  state.fish=state.fish.filter(f=>f.id!==id);swimmers.delete(id);meal=null;
+  if(state.pending){keepFish(replacement);return;}
+  state.selected=state.fish[0]?.id||0;save();closePanel();tankUI();
+ };
+}
+$('journal').onclick=()=>showJournal(state.zone);
+$('period').onclick=$('bait').onclick=$('forecast').onclick=()=>showForecast();
+const swimmers=new Map();
+function choose(id){
+ if(!id||meal)return;
+ state.selected=id;save();tankUI();
+}
+function tankUI(){
+ const f=selected();
+ $('population').textContent=state.fish.length+' / '+state.capacity+' 尾　·　收录 '+photos()+' / '+WILD.length+' 种';
+ const {available,next}=expansion();
+ $('expand').textContent=available?'＋ 免费扩容':next?'鱼缸扩容':'最大容量';
+ $('expand').classList.toggle('available',!!available);
+ $('night').hidden=!hasLamp();
+ $('night').textContent=state.night?'日光灯':'星夜灯';
+ if(!f){
+  $('care').innerHTML='<p>鱼缸还空着，去湖边找第一位住客吧。</p><button class="primary" id="go">去钓鱼</button>';
+  $('go').onclick=()=>navigate('lake');return;
+ }
+ const s=SPECIES[f.sp],ready=state.habitats.includes(s.habitat);
+ let description,controls;
+ if(meal){
+  description='等它游过来，吃掉金色的饲料。';controls='';
+ }else if(!f.fed){
+  description='刚入缸，先喂它一点饲料吧。';controls='<button class="primary" id="feed">投喂</button>';
+ }else if(!ready){
+  description=s.note+' 为它布置'+HABITATS[s.habitat]+'。';
+  controls=HABITATS.map((name,i)=>'<button class="choice" data-habitat="'+i+'" '+(state.habitats.includes(i)?'disabled':'')+'>'+name+'</button>').join('');
+ }else{
+  description=f.photo?'已经收录，随时可以更新照片。':'它喜欢这里的'+HABITATS[s.habitat]+'，可以拍照收录了。';
+  controls='<button class="primary" id="photo"><svg><use href="#camera"/></svg>'+(f.photo?'重拍':'拍照收录')+'</button>';
+  if(f.photo)controls+='<button class="choice" id="again">再去钓鱼</button><button class="choice" id="feed">投喂</button>';
+ }
+ const many=state.fish.length>1&&!meal;
+ $('care').innerHTML='<div class="row">'+(many?'<button id="prev" aria-label="上一条">◀</button>':'')+
+ '<strong>'+escapeText(label(f))+'</strong><span>'+(f.nickname?s.name+' · ':'')+f.cm.toFixed(1)+' cm</span>'+
+ (many?'<button id="next" aria-label="下一条">▶</button>':'')+'</div><p>'+description+'</p><div class="row">'+controls+
+ (meal?'':'<button class="plain" id="remove">放流</button>')+'</div>';
+ if(many)for(const [id,k] of [['prev',-1],['next',1]])$(id).onclick=()=>choose(state.fish[(state.fish.indexOf(f)+k+state.fish.length)%state.fish.length].id);
+ if($('remove'))$('remove').onclick=()=>releaseDialog(f.id);
+ if($('feed'))$('feed').onclick=()=>{
+  const a=swimmer(f);
+  meal={x:a.x<.5?.64:.36,y:.28,target:.48};tankUI();
+ };
+ for(const el of document.querySelectorAll('[data-habitat]'))el.onclick=()=>{
+  const i=+el.dataset.habitat;state.habitats.push(i);save();makeScene();tankUI();
+  if(s.habitat!==i)notify('已布置'+HABITATS[i]+'，它更喜欢'+HABITATS[s.habitat]+'。');
+ };
+ if($('photo'))$('photo').onclick=()=>photograph(f);
+ if($('again'))$('again').onclick=()=>navigate('lake');
+}
+$('watch').onclick=()=>{
+ zen=!zen;$('world').classList.toggle('zen',zen);$('watch').textContent=zen?'退出静观':'静观';
+};
+$('night').onclick=()=>{state.night=!state.night;save();makeScene();tankUI();};
+const taps=[];
+function swimmer(f){
+ if(!swimmers.has(f.id)){
+  const s=SPECIES[f.sp],bottom=['cat','goby','loach','eel','dots'].includes(s.kind);
+  const surface=['silver','filter','marble','bars'].includes(s.kind);
+  const depth=bottom?.61:surface?.38:.49;
+  const x=.17+.66*(f.id*.618034%1),dir=x<.5?1:-1;
+  swimmers.set(f.id,{x,y:depth+.065*Math.sin(f.id*3.74),dir,angle:0,phase:f.id*3.65,sp:f.sp,hunger:1,
+   depth,range:bottom||surface?.084:.16,heading:dir,cruise:0,panic:0,vx:dir*80,vy:0,beat:0,turn:1});
+ }
+ return swimmers.get(f.id);
+}
+function disturb(x,y,tap){
+ const radius=Math.min(W,H)*(tap?.31:.22);
+ if(tap)taps.push({x:x/W,y:y/H,age:0});
+ for(const f of state.fish){
+  if(meal&&f.id===state.selected)continue;
+  const a=swimmer(f),dx=a.x*W-x,dy=a.y*H-y,d=Math.hypot(dx,dy);
+  if(d>radius||(!tap&&a.panic>.14))continue;
+  // Near a wall, escape along it instead of pressing against the glass.
+  const side=a.x<.18?1:a.x>.82?-1:Math.sign(dx)||a.dir;
+  const vertical=a.y<.35?1:a.y>.65?-1:Math.sign(dy)||Math.sign(Math.sin(a.phase));
+  a.heading=side;
+  a.escapeY=vertical*(.22+.55*Math.abs(dy)/(d||1));
+  a.panic=(tap?.64:.39)+.31*(1-d/radius);
+  a.cruise=0;
+ }
+}
+function swimFish(dt){
+ for(const wave of taps)wave.age+=dt;
+ while(taps.length&&taps[0].age>.68)taps.shift();
+ const unit=clamp(Math.min(W*.16,H*.26),68,225);
+ for(const f of state.fish){
+  const a=swimmer(f),food=meal&&f.id===state.selected?meal:null;
+  const speed=SPECIES[f.sp].speed;
+  let vx,vy;
+  a.panic=Math.max(0,a.panic-dt);
+  if(food){
+   food.y=Math.min(food.target,food.y+dt*.16);
+   const dx=food.x-a.x,dy=food.y-a.y,d=Math.hypot(dx,dy);
+   const rate=Math.min(5,.4/(d||1));
+   vx=dx*W*rate;vy=dy*H*rate;
+   if(d<.022){
+    f.fed=true;meal=null;a.cruise=0;save();tankUI();
+   }
+  }else if(a.panic){
+   const dash=unit*(1.25+2.5*a.panic);
+   vx=a.heading*dash;vy=a.escapeY*dash;
+  }else{
+   a.cruise-=dt;
+   if(a.cruise<=0){
+    a.cruise=1.2+Math.random()*3.3;
+    if(Math.random()<.22&&a.x>.2&&a.x<.8)a.heading*=-1;
+    a.goalY=a.depth+(Math.random()*2-1)*a.range;
+    a.pace=.68+Math.random()*.62;
+    a.kick=Math.random()*.36;
+   }
+   a.kick=Math.max(0,a.kick-dt);
+   vx=a.heading*unit*speed*(a.pace+a.kick*1.6+.12*Math.sin(a.beat*.55));
+   vy=clamp((a.goalY-a.y)*H*1.35,-unit*.6,unit*.6)+Math.sin(t*2.1+a.phase)*unit*.09;
+  }
+  const margin=clamp(fishSize(f)*1.4/W,.045,.15);
+  if(!food&&((a.x<=margin+.028&&vx<0)||(a.x>=1-margin-.028&&vx>0))){
+   a.heading*=-1;vx=-vx;a.cruise=0;
+  }
+  const blend=1-Math.exp(-dt*(food?16:a.panic?18:5));
+  a.vx+=(vx-a.vx)*blend;a.vy+=(vy-a.vy)*blend;
+  a.x=clamp(a.x+a.vx*dt/W,margin,1-margin);
+  a.y=clamp(a.y+a.vy*dt/H,.27,.72);
+  if(Math.abs(a.vx)>unit*.09)a.dir=Math.sign(a.vx);
+  a.turn=.34+.66*clamp(Math.abs(a.vx)/(unit*.4),0,1);
+  a.angle+=(a.dir*clamp(Math.atan2(a.vy,Math.abs(a.vx)+16),-.68,.68)-a.angle)*(1-Math.exp(-dt*8));
+  a.beat+=dt*(4+Math.min(23,Math.hypot(a.vx,a.vy)/unit*6.5));
+ }
+ // Separate neighbours gently while keeping the feeding fish on course.
+ const school=state.fish.map(swimmer),radii=state.fish.map(fishSize);
+ for(let i=0;i<school.length;i++)for(let j=i+1;j<school.length;j++){
+  const a=school[i],b=school[j];
+  const dx=(a.x-b.x)*W,dy=(a.y-b.y)*H*1.65;
+  const space=(radii[i]+radii[j])*1.04,d2=dx*dx+dy*dy;
+  if(d2>=space*space)continue;
+  const dist=Math.sqrt(d2)||1,push=(space-dist)*dt*5/dist;
+  for(const k of [i,j]){
+   if(meal&&state.fish[k].id===state.selected)continue;
+   const p=school[k],sign=k===i?1:-1;
+   p.x=clamp(p.x+sign*dx*push/W,.08,.92);
+   p.y=clamp(p.y+sign*dy*push/H,.29,.71);
+  }
+ }
+}
+function fishSize(f){
+ const scale=Math.sqrt(12/Math.max(12,state.fish.length));
+ const normal=clamp(Math.min(W,H)*.068,24,65)*(.78+Math.sqrt(f.cm)*.077);
+ return normal*Math.max(scale,!zen&&f.id===state.selected?.83:.5);
+}
+function drawTank(photo=false){
+ if(!photo)for(const wave of taps){
+  const k=wave.age/.68;
+  ripple(wave.x*W,wave.y*H,Math.min(W,H)*.19,.08+k,.7*(1-k));
+ }
+ for(let i=0;i<40;i++){
+  const x=W*((i*.673)%1)+Math.sin(i+t)*8,y=H*(1-(i*.361+t*.053)%1);
+  g.strokeStyle='#dcfff44d';g.lineWidth=.9;g.beginPath();g.arc(x,y,1+i%4,0,TAU);g.stroke();
+ }
+ for(const f of state.fish.slice().sort((a,b)=>Number(a.id===state.selected)-Number(b.id===state.selected))){
+  const a=swimmer(f),x=a.x*W,y=a.y*H,r=fishSize(f);
+  if(f.id===state.selected&&!zen&&!photo){
+   halo(g,x,y,r*2.2,'#98ffcd66');
+   poly(g,[[x-5,y-r-7],[x+5,y-r-7],[x,y-r]],'#fff2c8');
+  }
+  drawFish(g,a,x,y,r,t*60);
+ }
+ if(meal){
+  const x=meal.x*W,y=meal.y*H;
+  halo(g,x,y,34,'#ffdc6eba');
+  for(let j=0;j<5;j++)ellipse(g,x+Math.sin(j*14)*9,y+Math.cos(j*3)*5,3,3,'#ffc15e');
+ }
+}
+function photograph(f){
+ const a=swimmer(f);
+ g.drawImage(back,0,0,W,H);drawTank(true);
+ const photo=document.createElement('canvas');photo.width=560;photo.height=280;
+ const w=Math.min(W,H*2,fishSize(f)*4.8),h=w/2;
+ const x=clamp(a.x*W-w*.5,0,W-w),y=clamp(a.y*H-h*.5,0,H-h);
+ photo.getContext('2d').drawImage(canvas,x*dpr,y*dpr,w*dpr,h*dpr,0,0,560,280);
+ f.photo=true;recordPhoto(f,photo);
+}
+function recordPhoto(f,photo){
+ const z=originZone(f),r=state.records[f.sp],old=progress(z),lit=hasLamp(),total=photos(),previous=expansion().available;
+ const wild=mode==='lake';
+ r.photo=photo.toDataURL('image/jpeg',.83);r.name=label(f);r.location=originText(f);
+ r.zones=[...new Set([...(r.zones||[]),z])];save();
+ if(wild)lakeUI();else tankUI();
+ const unlocked=z<2&&old<2&&progress(z)>=2,all=!lit&&hasLamp();
+ const {available}=expansion();
+ const next=unlocked?z+1:z;
+ const message=unlocked?'新钓点「'+ZONES[next].name+'」已解锁！':ZONES[z].name+' · 本地收录 '+count(z)+' / '+localSpecies(z).length+' 种';
+ modal('<div class="overline">收录 '+photos()+' / '+WILD.length+'</div><h2>'+escapeText(label(f))+'</h2><img id="shot" alt="刚拍下的照片" style="width:100%;border-radius:16px"><p>'+
+ (wild?'留影已存入手记，'+SPECIES[f.sp].name+'游回了深水。<br>':'')+
+ (photos()===WILD.length&&total<photos()?'恭喜，全部鱼种已收录！':message)+(all?'<br>累计九种，星夜灯已解锁。':'')+
+ (available&&available!==previous?'<br>可在鱼缸免费扩至 '+available.limit+' 尾。':'')+
+ '</p><div class="row"><button class="minor" id="stay">'+(wild?'查看手记':'留在鱼缸')+'</button><button class="primary" id="continue">'+(all?'点亮星夜灯':unlocked?'去'+ZONES[next].name:'继续钓鱼')+'</button></div>');
+ $('shot').src=r.photo;$('stay').onclick=wild?()=>showDetails(f.sp,z):closePanel;
+ $('continue').onclick=()=>{closePanel();if(all){if(wild)navigate('home');$('night').click();return;}state.zone=next;save();navigate('lake');};
+}
+canvas.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+ if(mode==='lake'){
+  if(cast&&cast.phase==='bite'){actionDown();held=false;return;}
+  if(cast||y<H*.41||y>H*.83)return;
+  const distances=[0,1,2].map(i=>{const a=spot(i,t);return Math.hypot(a.x-x,a.y-y);});
+  startCast(distances.indexOf(Math.min(...distances)));
+ }else{
+  disturb(x,y,true);
+  if(zen||meal)return;
+  let closest=Infinity,target;
+  for(const f of state.fish){
+   const a=swimmer(f),d=Math.hypot(a.x*W-x,a.y*H-y);
+   if(d<fishSize(f)*1.48&&d<closest){closest=d;target=f.id;}
+  }
+  choose(target);
+ }
+};
+canvas.onpointermove=e=>{
+ if(mode!=='home'||$('panel').open)return;
+ const box=canvas.getBoundingClientRect();
+ disturb(e.clientX-box.left,e.clientY-box.top,false);
+};
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=last?Math.min(.08,(now-last)/1000):0;last=now;
+ if(document.hidden||$('panel').open)return;
+ t+=dt;
+ g.drawImage(back,0,0,W,H);
+ if(mode==='lake'){fishingStep(dt);renderLake(t);}
+ else{swimFish(dt);drawTank();}
+}
+resizeScene();navigate('lake');save();
+if(state.pending)showCatch();
+new ResizeObserver(resizeScene).observe(canvas);
+requestAnimationFrame(frame);
+
+</script>
+
+</body></html>
