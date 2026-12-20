@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>静水手记 · 纯净版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fish" viewBox="0 0 24 24"><path d="M2 12Q9 2 17 12Q9 22 2 12ZM17 12l5-5v10zM7 7l4-3 3 4"/><circle cx="6" cy="12" r=".7"/></symbol>
+<symbol id="hook" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M14 6v9a5 5 0 0 1-10 0v-4l4 4M18 9q2 3 4 0m-4 5q2 3 4 0"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 0-5-2-10 0zM12 6v14"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19 10q0 5-7 12-7-7-7-12a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+</defs></svg>
+<main id="world">
+<canvas id="view" aria-label="湖面有三处鱼影，点击一处下竿"></canvas>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 42"><path d="M3 24Q8 6 25 16L37 9 34 23 25 16Q17 25 3 24ZM5 29q6-4 12 0t12 0 10 0M10 34q5-3 11 0t11 0"/><circle cx="12" cy="18" r="1"/></svg>静水手记</div>
+ <nav><button id="lake"><svg><use href="#hook"/></svg>钓鱼</button><button id="home"><svg><use href="#fish"/></svg>鱼缸</button><button id="journal"><svg><use href="#book"/></svg>手记</button></nav>
+ <div id="saveState">已在本机保存</div>
+</header>
+<section id="fishing">
+ <div class="place"><div class="overline" id="zoneNo"></div><h1 id="zoneName"></h1>
+ <button id="change"><svg><use href="#pin"/></svg>换钓点 <span>›</span></button></div>
+ <div id="mission"></div>
+ <div id="gear"><button id="period" title="切换时段"></button><button id="bait" title="更换鱼饵"></button><button id="forecast">鱼情预报 ›</button></div>
+ <div class="dock">
+  <div id="meter" hidden><div class="numbers"><span>收线 <b id="progress"></b></span><b id="fight"></b><span>张力</span></div><div class="bar"><i id="tension"></i></div></div>
+  <p id="tip" role="status"></p>
+  <button class="primary" id="action"></button>
+ </div>
+</section>
+<section id="aquarium" hidden>
+ <div class="place"><div class="overline">AQUARIUM</div><h1>我的鱼缸</h1><div class="tank-space"><span id="population"></span><button id="expand" aria-haspopup="dialog">鱼缸扩容</button></div></div>
+ <div class="upper"><button id="night" hidden>星夜灯</button><button id="watch">静观</button></div>
+ <div class="dock" id="care"></div>
+</section>
+<div id="notice" role="status" hidden></div>
+</main>
+<dialog id="panel"><div class="inner"><button id="close" aria-label="关闭"><svg><use href="#x"/></svg></button><div id="content"></div></div></dialog>
+<script src="data.js"></script><script src="ecology.js"></script><script src="field-fish.js"></script><script src="fish.js"></script><script src="art.js"></script><script src="guide.js"></script><script src="main.js"></script>
+</body></html>
